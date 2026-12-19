@@ -55,11 +55,15 @@ namespace Eclipse.EditorTools
             BakeNavMesh();
             int npcs = BuildNpcs(world.GetComponent<WorldTimeDriver>());
             Debug.Log("Slučování meshů: " + combine);
+            string playerName = player.name;
+            BuildNetwork(player, director, world);
 
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            RefreshSceneNetworkObjects();
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
-            return $"Harbor Lane: {combine.combinedObjects} sloučených meshů, {buildings} budov, {interactables} interaktivních objektů, {npcs} NPC, hráč '{player.name}'. Scéna: {ScenePath}";
+            return $"Harbor Lane: {combine.combinedObjects} sloučených meshů, {buildings} budov, {interactables} interaktivních objektů, {npcs} NPC, hráč '{playerName}' (síťový prefab). Scéna: {ScenePath}";
         }
 
         // ---------- materiály ----------

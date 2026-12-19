@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.Net",
+  "rootNamespace": "Eclipse.Net",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Eclipse.World", "Eclipse.Narrative", "Eclipse.Save", "Eclipse.UI", "Unity.Netcode.Runtime", "Unity.Networking.Transport"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

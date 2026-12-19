@@ -10,7 +10,7 @@ namespace Eclipse.Narrative
     /// Řídí příběh ve scéně: drží příznaky světa, vyhodnocuje úkoly a spouští rozhovory.
     /// Fáze 4: poběží na serveru; klienti dostanou stav příznaků a aktivních úkolů.
     /// </summary>
-    public sealed class NarrativeDirector : MonoBehaviour, INarrativeContext, ISaveable
+    public sealed class NarrativeDirector : MonoBehaviour, INarrativeContext, ISaveable, IEffectInterceptor
     {
         [SerializeField] TextAsset[] questFiles = Array.Empty<TextAsset>();
         [SerializeField] PlayerInventory inventory;
@@ -28,6 +28,44 @@ namespace Eclipse.Narrative
         public event Action<string> Notify;
         public event Action QuestsChanged;
         public event Action<DialogueRunner> DialogueStarted;
+
+        /// <summary>False na klientovi: úkoly nevyhodnocuje, stav příběhu dostává ze serveru.</summary>
+        public bool Authoritative { get; private set; } = true;
+        Func<Effect, bool> _remoteEffects;
+        /// <summary>Server: počet předmětů v celé skupině (úkolové podmínky). Null = jen vlastní inventář.</summary>
+        public Func<string, int> PartyItemCount { get; set; }
+
+        /// <summary>Přepne do režimu klienta: efekty (příznaky, předměty) posílá na server.</summary>
+        public void SetRemote(Func<Effect, bool> forward)
+        {
+            _remoteEffects = forward;
+            Authoritative = forward == null;
+        }
+
+        public bool Intercept(Effect e) => _remoteEffects != null && _remoteEffects(e);
+
+        /// <summary>Nastaví příznak – na klientovi přes server.</summary>
+        public void SetFlag(string key, string value) => NarrativeLogic.Apply(new Effect { op = "set", key = key, value = value }, this);
+
+        void OnEnable() => _flags.Changed += OnFlagChanged;
+        void OnDisable() => _flags.Changed -= OnFlagChanged;
+
+        // Na klientovi odvodí hlášky o úkolech ze zrcadlených příznaků „quest.<id>“.
+        void OnFlagChanged(string key)
+        {
+            if (Authoritative) return;
+            if (key == null) { QuestsChanged?.Invoke(); return; }
+            if (!key.StartsWith("quest.", StringComparison.Ordinal)) return;
+            string id = key.Substring(6);
+            foreach (var q in Quests.Quests)
+            {
+                if (q.id != id) continue;
+                string v = _flags.Get(key);
+                if (v == "done") Notify?.Invoke(Loc.T("Splněno: ", "Completed: ") + q.title.Get());
+                else if (q.steps.Count > 0 && v == "active:" + q.steps[0].id) Notify?.Invoke(Loc.T("Nový úkol: ", "New objective: ") + q.title.Get());
+            }
+            QuestsChanged?.Invoke();
+        }
 
         public string SaveId => "world.narrative";
 
@@ -47,17 +85,18 @@ namespace Eclipse.Narrative
 
         public void SetQuestFiles(TextAsset[] files) { questFiles = files; _quests = null; }
 
-        void Start() => Evaluate();
+        void Start() { if (Authoritative) Evaluate(); }
 
         void Update()
         {
-            if (Time.unscaledTime < _next) return;
+            if (!Authoritative || Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + evaluateInterval;
             Evaluate();
         }
 
         public void Evaluate()
         {
+            if (!Authoritative) return;
             if (Quests.Evaluate()) QuestsChanged?.Invoke();
         }
 
@@ -79,7 +118,8 @@ namespace Eclipse.Narrative
         }
 
         // ---- INarrativeContext ----
-        public int ItemCount(string itemId) => inventory != null ? inventory.Data.Count(itemId) : 0;
+        public int ItemCount(string itemId)
+            => PartyItemCount != null ? PartyItemCount(itemId) : inventory != null ? inventory.Data.Count(itemId) : 0;
 
         public bool GiveItem(string itemId, int amount)
         {

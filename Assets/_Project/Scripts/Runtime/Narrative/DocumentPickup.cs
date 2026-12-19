@@ -24,7 +24,7 @@ namespace Eclipse.Narrative
         public void Interact(Interactor who)
         {
             bool isNew = !director.Flags.Has("doc." + documentId);
-            director.Flags.Set("doc." + documentId, "1");
+            director.SetFlag("doc." + documentId, "1");
             who.ShowMessage(isNew ? Loc.T("Uloženo do tabletu: ", "Saved to tablet: ") + Loc.T(titleCs, titleEn)
                                   : Loc.T("Už máš v tabletu.", "Already in your tablet."));
             director.Evaluate();

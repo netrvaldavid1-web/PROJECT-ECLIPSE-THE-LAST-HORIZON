@@ -34,6 +34,12 @@ namespace Eclipse.Narrative
         bool TakeItem(string itemId, int amount);
     }
 
+    /// <summary>Kontext, který může efekt místo provedení přeposlat (klient → server).</summary>
+    public interface IEffectInterceptor
+    {
+        bool Intercept(Effect e);
+    }
+
     public static class NarrativeLogic
     {
         public static bool Check(Condition c, INarrativeContext ctx)
@@ -80,6 +86,7 @@ namespace Eclipse.Narrative
         public static void Apply(Effect e, INarrativeContext ctx)
         {
             if (e == null) return;
+            if (ctx is IEffectInterceptor i && i.Intercept(e)) return;
             switch (e.op)
             {
                 case null:

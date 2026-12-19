@@ -47,10 +47,18 @@ namespace Eclipse.Save
             }
         }
 
-        static IEnumerable<ISaveable> FindSaveables()
+        /// <summary>Po načtení hry (síťová vrstva rozešle stav klientům).</summary>
+        public event Action Applied;
+
+        // Ve hře více hráčů jsou ve scéně i kopie ostatních hráčů – ukládá se jen ten lokální.
+        IEnumerable<ISaveable> FindSaveables()
         {
             foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include))
-                if (mb is ISaveable s && !string.IsNullOrEmpty(s.SaveId)) yield return s;
+            {
+                if (mb is not ISaveable s || string.IsNullOrEmpty(s.SaveId)) continue;
+                if (mb.CompareTag("Player") && (player == null || mb.gameObject != player.gameObject)) continue;
+                yield return s;
+            }
         }
 
         public SaveGame Capture()
@@ -84,6 +92,7 @@ namespace Eclipse.Save
                 if (json != null) s.RestoreState(json);
             }
             if (player != null) player.Teleport(game.playerPosition, game.playerYaw);
+            Applied?.Invoke();
         }
 
         public bool Save(string slotName, bool quiet = false)

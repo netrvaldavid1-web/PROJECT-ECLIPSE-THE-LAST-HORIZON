@@ -7,7 +7,8 @@ namespace Eclipse.Gameplay.Interaction
     /// Hledá interaktivní objekty před kamerou a na stisk interakce je použije.
     /// Fáze 4: místo přímého volání Interact() pošle záměr na server, který ho ověří.
     /// </summary>
-    public sealed class Interactor : MonoBehaviour
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public sealed partial class Interactor : MonoBehaviour
     {
         [SerializeField] PlayerInputReader input;
         [SerializeField] PlayerCameraRig cameraRig;
@@ -24,6 +25,9 @@ namespace Eclipse.Gameplay.Interaction
         public PlayerInventory Inventory => inventory;
         public event System.Action<string> Message;
 
+        /// <summary>Síťová vrstva: vrátí true, pokud interakci převzala (např. poslala na server).</summary>
+        public static System.Func<Interactor, IInteractable, bool> Router;
+
         public void Bind(PlayerInputReader reader, PlayerCameraRig rig, PlayerInventory inv)
         {
             input = reader;
@@ -37,7 +41,9 @@ namespace Eclipse.Gameplay.Interaction
         {
             Current = FindBest();
             if (Current != null && input != null && input.InteractPressed && Current.CanInteract(this))
-                Current.Interact(this);
+            {
+                if (Router == null || !Router(this, Current)) Current.Interact(this);
+            }
         }
 
         IInteractable FindBest()

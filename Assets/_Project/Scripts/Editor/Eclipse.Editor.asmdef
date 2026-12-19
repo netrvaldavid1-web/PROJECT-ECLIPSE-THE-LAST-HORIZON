@@ -1,7 +1,7 @@
 {
   "name": "Eclipse.Editor",
   "rootNamespace": "Eclipse.EditorTools",
-  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Eclipse.World", "Eclipse.AI", "Eclipse.Narrative", "Eclipse.Save", "Eclipse.UI", "Unity.AI.Navigation", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Eclipse.World", "Eclipse.AI", "Eclipse.Narrative", "Eclipse.Save", "Eclipse.UI", "Eclipse.Net", "Unity.Netcode.Runtime", "Unity.Networking.Transport", "Unity.AI.Navigation", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "includePlatforms": ["Editor"],
   "autoReferenced": false
 }
