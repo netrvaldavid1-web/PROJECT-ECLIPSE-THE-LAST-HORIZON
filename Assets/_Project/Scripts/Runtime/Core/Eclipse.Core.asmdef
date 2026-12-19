@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.Core",
+  "rootNamespace": "Eclipse.Core",
+  "references": [],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

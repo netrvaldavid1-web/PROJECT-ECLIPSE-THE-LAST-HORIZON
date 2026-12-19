@@ -34,6 +34,8 @@ Zadání projektu (master prompt v1.0) je výchozí podklad; tyto dokumenty ho r
 | R-006 | 2026-12-19 | Kánon: Father Marek Doyle vede Civilian Network; věky a osobní detaily postav podle Character Bible. | Character Bible. | agent |
 | R-007 | 2026-12-19 | Cílová velikost herního světa 8 × 8 km, buňky 256 m, floating origin. | TDD kap. 4. | agent |
 | R-008 | 2026-12-19 | Lidské postavy z MPFB2 (MakeHuman pro Blender); cíl „realistický, ne fotorealistický“. | Bez MetaHumanů v Unity; licence CC0 (ověřit u každého assetu). | agent |
+| R-009 | 2026-12-19 | Kamera hráče v prototypu je vlastní rig (1./3. osoba, kolize), ne Cinemachine. Cinemachine zůstává pro filmové sekvence. | Plná kontrola nad přechodem pohledů, jednoduché testy; přehodnotí se ve fázi 3. | agent |
+| R-010 | 2026-12-19 | Blok-out se staví editorovým skriptem (deterministicky), ne ručně. | Opakovatelnost, rychlé úpravy rozvržení. | agent |
 
 ## Konvence stavu funkcí
 Podle zadání (§34) a Testing Strategy: **návrh → prototyp → implementovaná → otestovaná → dokončená**. Nic se neoznačí jako hotové bez testu.

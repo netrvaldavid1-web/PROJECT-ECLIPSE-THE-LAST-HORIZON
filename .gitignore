@@ -67,3 +67,6 @@ desktop.ini
 # Secrets
 .env
 *.env
+
+# Pracovní screenshoty agenta (vybrané jsou v docs/reports/img)
+/Screenshots/

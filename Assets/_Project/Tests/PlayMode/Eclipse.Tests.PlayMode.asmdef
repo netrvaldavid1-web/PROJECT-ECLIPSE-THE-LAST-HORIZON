@@ -1,0 +1,9 @@
+{
+  "name": "Eclipse.Tests.PlayMode",
+  "rootNamespace": "Eclipse.Tests",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

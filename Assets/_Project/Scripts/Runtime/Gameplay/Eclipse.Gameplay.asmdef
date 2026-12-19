@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.Gameplay",
+  "rootNamespace": "Eclipse.Gameplay",
+  "references": ["Eclipse.Core", "Unity.InputSystem"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.AI",
+  "rootNamespace": "Eclipse.AI",
+  "references": ["Eclipse.Core", "Unity.AI.Navigation"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}
