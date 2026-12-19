@@ -1,0 +1,9 @@
+{
+  "name": "Eclipse.Tests.UI",
+  "rootNamespace": "Eclipse.Tests.UI",
+  "references": ["Eclipse.UI", "Eclipse.Core", "Eclipse.Gameplay", "Eclipse.Narrative", "Eclipse.Save", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -1,0 +1,53 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="GameUI.uss" />
+    <ui:VisualElement name="ui-root" class="ui-root" picking-mode="Ignore">
+
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement name="objective" class="objective hidden" picking-mode="Ignore">
+                <ui:Label name="objective-title" class="objective__title" />
+                <ui:Label name="objective-step" class="objective__step" />
+            </ui:VisualElement>
+            <ui:VisualElement name="toasts" class="toasts" picking-mode="Ignore" />
+            <ui:VisualElement name="needs" class="needs" picking-mode="Ignore">
+                <ui:VisualElement name="need-hydration" class="need hidden" picking-mode="Ignore"><ui:VisualElement class="need__icon need__icon--hydration" picking-mode="Ignore" /><ui:Label name="need-hydration-label" class="need__label" /></ui:VisualElement>
+                <ui:VisualElement name="need-satiety" class="need hidden" picking-mode="Ignore"><ui:VisualElement class="need__icon need__icon--satiety" picking-mode="Ignore" /><ui:Label name="need-satiety-label" class="need__label" /></ui:VisualElement>
+                <ui:VisualElement name="need-energy" class="need hidden" picking-mode="Ignore"><ui:VisualElement class="need__icon need__icon--energy" picking-mode="Ignore" /><ui:Label name="need-energy-label" class="need__label" /></ui:VisualElement>
+                <ui:VisualElement name="need-warmth" class="need hidden" picking-mode="Ignore"><ui:VisualElement class="need__icon need__icon--warmth" picking-mode="Ignore" /><ui:Label name="need-warmth-label" class="need__label" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="prompt" class="prompt hidden" picking-mode="Ignore">
+                <ui:Label name="prompt-key" class="key-chip" text="E" />
+                <ui:Label name="prompt-text" class="prompt__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="dialogue" class="dialogue hidden">
+            <ui:Label name="dialogue-speaker" class="dialogue__speaker" />
+            <ui:Label name="dialogue-text" class="dialogue__text" />
+            <ui:VisualElement name="dialogue-choices" class="dialogue__choices" />
+            <ui:VisualElement name="dialogue-continue" class="btn btn--primary dialogue__continue hidden" focusable="true">
+                <ui:Label name="dialogue-continue-label" class="btn__label" />
+                <ui:Label name="dialogue-continue-key" class="key-chip key-chip--small" text="E" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="tablet-layer" class="tablet-layer hidden">
+            <ui:VisualElement name="tablet" class="tablet">
+                <ui:VisualElement class="screw screw--tl" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--tr" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--bl" picking-mode="Ignore" />
+                <ui:VisualElement class="screw screw--br" picking-mode="Ignore" />
+                <ui:VisualElement name="tablet-screen" class="tablet__screen">
+                    <ui:VisualElement class="tablet__topbar">
+                        <ui:Label name="tablet-brand" class="tablet__brand" />
+                        <ui:VisualElement name="tablet-tabs" class="tablet__tabs" />
+                        <ui:VisualElement class="spacer" />
+                        <ui:Label name="tablet-clock" class="tablet__clock" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="tablet-content" class="tablet__content" />
+                    <ui:VisualElement name="tablet-hints" class="tablet__hints" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

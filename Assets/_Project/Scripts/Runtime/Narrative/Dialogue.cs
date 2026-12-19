@@ -69,6 +69,8 @@ namespace Eclipse.Narrative
         readonly List<DialogueChoice> _visible = new();
 
         public DialogueNode Current { get; private set; }
+        /// <summary>Vyvolá se při vstupu do každého uzlu (hlas, animace, kamera).</summary>
+        public event Action<DialogueNode> NodeEntered;
         public bool IsFinished => Current == null;
         public IReadOnlyList<DialogueChoice> VisibleChoices => _visible;
         public DialogueGraph Graph => _graph;
@@ -79,7 +81,7 @@ namespace Eclipse.Narrative
             _ctx = ctx;
         }
 
-        /// <summary>Začne rozhovor; vrátí false, pokud žádný vstup neplatí.</summary>
+        /// <summary>Začne rozhovor; vrátí false, pokud žádný vstup neplatí. První uzel ohlásí i NodeEntered.</summary>
         public bool Start()
         {
             foreach (var e in _graph.entries)
@@ -114,6 +116,7 @@ namespace Eclipse.Narrative
             NarrativeLogic.ApplyAll(Current.set, _ctx);
             foreach (var c in Current.choices)
                 if (NarrativeLogic.CheckAll(c.when, _ctx)) _visible.Add(c);
+            NodeEntered?.Invoke(Current);
         }
     }
 }

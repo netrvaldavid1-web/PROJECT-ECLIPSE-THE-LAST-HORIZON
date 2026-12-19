@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.UI",
+  "rootNamespace": "Eclipse.UI",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Eclipse.Narrative", "Eclipse.Save", "Unity.InputSystem"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

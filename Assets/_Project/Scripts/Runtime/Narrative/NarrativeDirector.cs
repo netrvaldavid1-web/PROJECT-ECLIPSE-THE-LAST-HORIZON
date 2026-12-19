@@ -69,9 +69,10 @@ namespace Eclipse.Narrative
             return (null, null);
         }
 
-        public DialogueRunner BeginDialogue(DialogueGraph graph)
+        public DialogueRunner BeginDialogue(DialogueGraph graph, Action<DialogueNode> onNode = null)
         {
             var runner = new DialogueRunner(graph, this);
+            if (onNode != null) runner.NodeEntered += onNode;
             if (!runner.Start()) return null;
             DialogueStarted?.Invoke(runner);
             return runner;

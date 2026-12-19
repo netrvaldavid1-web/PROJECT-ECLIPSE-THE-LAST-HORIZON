@@ -10,6 +10,11 @@ namespace Eclipse.Narrative
         [SerializeField] NarrativeDirector director;
         [SerializeField] string verbCs = "Mluvit s";
         [SerializeField] string verbEn = "Talk to";
+        [Tooltip("PROTOTYP: namluvené repliky podle id uzlu (ElevenLabs, free tier). Finální dabing – fáze 7.")]
+        [SerializeField] VoiceLine[] voiceLines = System.Array.Empty<VoiceLine>();
+
+        [System.Serializable] public struct VoiceLine { public string nodeId; public AudioClip clip; }
+        AudioSource _audio;
 
         DialogueGraph _graph;
         DialogueRunner _active;
@@ -35,9 +40,27 @@ namespace Eclipse.Narrative
             return false;
         }
 
+        public void SetVoiceLines(VoiceLine[] lines) => voiceLines = lines;
+
+        void PlayVoice(DialogueNode node)
+        {
+            if (_audio != null) _audio.Stop();
+            foreach (var v in voiceLines)
+            {
+                if (v.nodeId != node.id || v.clip == null) continue;
+                if (_audio == null)
+                {
+                    _audio = gameObject.AddComponent<AudioSource>();
+                    _audio.spatialBlend = 1f; _audio.minDistance = 1.5f; _audio.maxDistance = 20f;
+                }
+                _audio.PlayOneShot(v.clip);
+                return;
+            }
+        }
+
         public void Interact(Interactor who)
         {
-            _active = director.BeginDialogue(Graph);
+            _active = director.BeginDialogue(Graph, PlayVoice);
             if (_active != null)
             {
                 var look = who.transform.position - transform.position; look.y = 0;

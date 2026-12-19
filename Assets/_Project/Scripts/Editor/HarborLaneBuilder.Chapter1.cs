@@ -45,6 +45,11 @@ namespace Eclipse.EditorTools
             var needs = player.AddComponent<PlayerNeeds>();
             SetRef(needs, "clockSource", time);
 
+            var uiPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/UI/GameUI.prefab");
+            var ui = (GameObject)PrefabUtility.InstantiatePrefab(uiPrefab);
+            ui.GetComponent<Eclipse.UI.GameUI>().SetSceneRefs(director, player.GetComponent<PlayerController>(), needs, save);
+            Object.DestroyImmediate(player.GetComponent<InteractionHud>()); // nahrazeno UI Toolkit HUD
+
             BuildShelter(root, director);
             BuildPharmacy(root, director);
             BuildMara(root, director);
@@ -90,7 +95,12 @@ namespace Eclipse.EditorTools
             lena.transform.SetParent(s);
             lena.transform.SetPositionAndRotation(c + new Vector3(1.5f, 1f, -1.1f), Quaternion.Euler(0, 270f, 0));
             lena.GetComponent<MeshRenderer>().sharedMaterial = Mat("NPC_Lena", new Color(0.62f, 0.72f, 0.74f), 0.3f);
-            lena.AddComponent<DialogueSpeaker>().Configure(AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "D_Lena.json"), director, "Mluvit s", "Talk to");
+            var lenaSpeaker = lena.AddComponent<DialogueSpeaker>();
+            lenaSpeaker.Configure(AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "D_Lena.json"), director, "Mluvit s", "Talk to");
+            lenaSpeaker.SetVoiceLines(new[]
+            {
+                new DialogueSpeaker.VoiceLine { nodeId = "wake", clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/_Project/Audio/VO/Prototype/cs/lena_wake.mp3") },
+            });
 
             // servisní tunel: dveře na východní stěně ↔ poklop na chodníku Harbor Lane
             var tunnelDoor = Box("ServiceTunnel_Door", c + new Vector3(w / 2 - 0.05f, 1.1f, 0f), new Vector3(0.1f, 2.2f, 1.3f), Mats["Door"], s);
