@@ -21,7 +21,7 @@ namespace Eclipse.EditorTools
         static readonly Vector3 ShelterCenter = new(-12f, -40f, -67f);
 
         /// <summary>Kde hráč začíná (v úkrytu, u lůžka).</summary>
-        static Vector3 PlayerStart => ShelterCenter + new Vector3(-5.5f, 0.2f, -2f);
+        static Vector3 PlayerStart => ShelterCenter + new Vector3(-5.5f, 0.2f, -3.4f);
 
         static NarrativeDirector BuildChapter1(GameObject player, GameObject world)
         {

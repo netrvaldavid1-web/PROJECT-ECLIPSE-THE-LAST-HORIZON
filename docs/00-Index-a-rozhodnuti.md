@@ -36,6 +36,9 @@ Zadání projektu (master prompt v1.0) je výchozí podklad; tyto dokumenty ho r
 | R-008 | 2026-12-19 | Lidské postavy z MPFB2 (MakeHuman pro Blender); cíl „realistický, ne fotorealistický“. | Bez MetaHumanů v Unity; licence CC0 (ověřit u každého assetu). | agent |
 | R-009 | 2026-12-19 | Kamera hráče v prototypu je vlastní rig (1./3. osoba, kolize), ne Cinemachine. Cinemachine zůstává pro filmové sekvence. | Plná kontrola nad přechodem pohledů, jednoduché testy; přehodnotí se ve fázi 3. | agent |
 | R-010 | 2026-12-19 | Blok-out se staví editorovým skriptem (deterministicky), ne ručně. | Opakovatelnost, rychlé úpravy rozvržení. | agent |
+| R-011 | 2026-12-19 | Dialogy a úkoly jsou vlastní systém nad příznaky světa, data v JSON (CZ/EN v datech). Uzavírá otázku T1 z TDD (Yarn Spinner / Ink se nepoužije). | Žádná závislost navíc, plně testovatelné v EditMode, jednoduchá serverová autorita ve fázi 4. Texty se ve fázi 7 přesunou do Unity Localization (klíč = id uzlu). | agent |
+| R-012 | 2026-12-19 | Úkryt pod nemocnicí St. Aurel je ve vertical slice samostatná místnost spojená s Harbor Lane „servisním tunelem“ (přechod). | University Hill se postaví až s regionem Velmont (fáze 6); přechod zachová příběh bez stavby další čtvrti. | agent |
+| R-013 | 2026-12-19 | Herní UI v UI Toolkit (PanelRenderer + TSS téma); IMGUI výzva z fáze 2 je ze scény odstraněna. | Jeden UI framework pro runtime; škálování pro PC/konzole/mobil. | agent |
 
 ## Konvence stavu funkcí
 Podle zadání (§34) a Testing Strategy: **návrh → prototyp → implementovaná → otestovaná → dokončená**. Nic se neoznačí jako hotové bez testu.
