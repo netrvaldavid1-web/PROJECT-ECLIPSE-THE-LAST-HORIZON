@@ -1,0 +1,39 @@
+# 00 – Rejstřík dokumentace a záznam rozhodnutí
+
+Jediný zdroj pravdy o projektu PROJECT ECLIPSE: THE LAST HORIZON. Když se dokumenty rozcházejí, platí pořadí: **Story Bible (02) → World Bible (03) → GDD (01) → ostatní**.
+
+## Dokumenty
+
+| # | Dokument | Stav |
+|---|---|---|
+| 00 | Rejstřík a rozhodnutí (tento soubor) | živý |
+| 01 | [Game Design Document](01-Game-Design-Document.md) | návrh v1.0 |
+| 02 | [Story Bible](02-Story-Bible.md) | návrh v1.0 – kánon |
+| 03 | [World Bible](03-World-Bible.md) | návrh v1.0 – kánon |
+| 04 | [Character Bible](04-Character-Bible.md) | návrh v1.0 |
+| 05 | [Animal and Wildlife Design](05-Wildlife-Design.md) | návrh v1.0 |
+| 06 | [Art Bible](06-Art-Bible.md) | návrh v1.0 |
+| 07 | [Technical Design Document](07-Technical-Design-Document.md) | návrh v1.0 |
+| 08 | [Multiplayer Architecture](08-Multiplayer-Architecture.md) | návrh v1.0 |
+| 09 | [Database Design](09-Database-Design.md) | návrh v1.0 |
+| 10 | [UI/UX Design](10-UI-UX-Design.md) | návrh v1.0 |
+| 11 | [Development Roadmap](11-Development-Roadmap.md) | návrh v1.0 |
+| 12 | [Testing Strategy](12-Testing-Strategy.md) | návrh v1.0 |
+
+Zadání projektu (master prompt v1.0) je výchozí podklad; tyto dokumenty ho rozpracovávají.
+
+## Záznam rozhodnutí
+
+| ID | Datum | Rozhodnutí | Důvod | Kdo |
+|---|---|---|---|---|
+| R-001 | 2026-12-19 | **Engine Unity 6.7 LTS místo Unreal Engine 5** (odchylka od §25 zadání). | Agent umí Unity přímo ovládat a testovat (pravidlo 8 zadání); 16 GB RAM vývojového PC; jeden projekt pro PC, konzole i mobily. | vedoucí projektu |
+| R-002 | 2026-12-19 | **URP** jako render pipeline. | Jediná pipeline Unity pro mobily i PC/konzole z jednoho obsahu. | agent (dle TDD) |
+| R-003 | 2026-12-19 | Netcode for GameObjects + UGS (Authentication, Lobby, Relay, Vivox) + vlastní backend ASP.NET Core + PostgreSQL. | Viz TDD kap. 1, Multiplayer kap. 3. | agent |
+| R-004 | 2026-12-19 | Listen server i dedikovaný server; bez migrace hostitele za běhu. | Jednoduchost a spolehlivost; trvalé světy přes dedikovaný server. | agent |
+| R-005 | 2026-12-19 | Kánon: pravda o Heliosu („Suverénní ticho“, test HORIZON, Horizon Station), konce A–D. | Story Bible. | agent |
+| R-006 | 2026-12-19 | Kánon: Father Marek Doyle vede Civilian Network; věky a osobní detaily postav podle Character Bible. | Character Bible. | agent |
+| R-007 | 2026-12-19 | Cílová velikost herního světa 8 × 8 km, buňky 256 m, floating origin. | TDD kap. 4. | agent |
+| R-008 | 2026-12-19 | Lidské postavy z MPFB2 (MakeHuman pro Blender); cíl „realistický, ne fotorealistický“. | Bez MetaHumanů v Unity; licence CC0 (ověřit u každého assetu). | agent |
+
+## Konvence stavu funkcí
+Podle zadání (§34) a Testing Strategy: **návrh → prototyp → implementovaná → otestovaná → dokončená**. Nic se neoznačí jako hotové bez testu.
