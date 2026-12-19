@@ -1,0 +1,18 @@
+{
+  "id": "ch1_m3_tablet",
+  "kind": "main",
+  "title": { "cs": "Kurýrův tablet", "en": "The Courier's Tablet" },
+  "startWhen": [ { "type": "flag", "key": "quest.ch1_m2_supplies", "op": "==", "value": "done" } ],
+  "steps": [
+    { "id": "check",
+      "objective": { "cs": "Lena si všimla, že tvůj tablet bliká. Promluv si s ní.", "en": "Lena noticed your tablet blinking. Talk to her." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.tablet_checked", "op": "set" } ], "onComplete": [] },
+    { "id": "mara",
+      "objective": { "cs": "Najdi novinářku Maru Velen u prostředního mola.", "en": "Find the journalist Mara Velen by the middle pier." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.met_mara", "op": "set" } ], "onComplete": [] },
+    { "id": "choice",
+      "objective": { "cs": "Rozhodni, komu svěříš data z tabletu.", "en": "Decide who you trust with the tablet's data." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.k1_mini", "op": "set" } ], "onComplete": [] }
+  ],
+  "onComplete": [ { "op": "set", "key": "ch1.m3_done", "value": "1" } ]
+}

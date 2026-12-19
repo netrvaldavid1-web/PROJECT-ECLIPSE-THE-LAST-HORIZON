@@ -19,6 +19,7 @@ namespace Eclipse.Gameplay
         [SerializeField] float crouchHeight = 1.15f;
 
         CharacterController _cc;
+        IMoveSpeedModifier[] _modifiers = System.Array.Empty<IMoveSpeedModifier>();
         float _speed;
         float _verticalVelocity;
         Vector3 _lastDir = Vector3.forward;
@@ -32,7 +33,23 @@ namespace Eclipse.Gameplay
         {
             _cc = GetComponent<CharacterController>();
             if (input == null) input = GetComponent<PlayerInputReader>();
+            RefreshModifiers();
         }
+
+        /// <summary>Znovu načte komponenty IMoveSpeedModifier na hráči (po přidání/odebrání).</summary>
+        public void RefreshModifiers() => _modifiers = GetComponents<IMoveSpeedModifier>();
+
+        /// <summary>Teleport (načtení hry, přechody) – CharacterController jinak pozici přepíše.</summary>
+        public void Teleport(Vector3 position, float yawDegrees)
+        {
+            _cc.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yawDegrees, 0f));
+            _cc.enabled = true;
+            _speed = 0f; _verticalVelocity = 0f;
+        }
+
+        /// <summary>Když je true (dialog, tablet), postava stojí a nereaguje na vstup pohybu.</summary>
+        public bool InputLocked { get; set; }
 
         public void SetCameraRig(PlayerCameraRig rig) => cameraRig = rig;
 
@@ -42,11 +59,13 @@ namespace Eclipse.Gameplay
             float dt = Time.deltaTime;
 
             float yaw = cameraRig != null ? cameraRig.Yaw : transform.eulerAngles.y;
-            Vector2 move = input.Move;
+            Vector2 move = InputLocked ? Vector2.zero : input.Move;
+            float mult = 1f; bool canSprint = true;
+            foreach (var m in _modifiers) { mult *= Mathf.Clamp01(m.SpeedMultiplier); canSprint &= m.CanSprint; }
             Vector3 dir = PlayerMotorMath.WorldDirection(move, yaw);
 
-            Mode = PlayerMotorMath.ResolveMode(input.SprintHeld, input.CrouchToggled, input.WalkHeld, move.magnitude);
-            float target = PlayerMotorMath.TargetSpeed(motor, Mode, move.magnitude);
+            Mode = PlayerMotorMath.ResolveMode(input.SprintHeld && canSprint, input.CrouchToggled, input.WalkHeld, move.magnitude);
+            float target = PlayerMotorMath.TargetSpeed(motor, Mode, move.magnitude) * mult;
             _speed = PlayerMotorMath.StepSpeed(motor, _speed, target, dt);
             if (dir != Vector3.zero) _lastDir = dir;
 
@@ -59,6 +78,7 @@ namespace Eclipse.Gameplay
             _cc.Move(velocity * dt);
 
             UpdateRotation(dir, yaw, dt);
+            foreach (var m in _modifiers) m.ReportMovement(Mode, _speed, dt);
         }
 
         void UpdateHeight(float dt)

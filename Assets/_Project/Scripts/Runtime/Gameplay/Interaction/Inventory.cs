@@ -37,6 +37,29 @@ namespace Eclipse.Gameplay.Interaction
             return true;
         }
 
+        [Serializable] public struct Entry { public string id; public int count; public float unitWeight; }
+        [Serializable] public sealed class Snapshot { public List<Entry> items = new(); }
+
+        public Snapshot Capture()
+        {
+            var s = new Snapshot();
+            foreach (var kv in _counts) s.items.Add(new Entry { id = kv.Key, count = kv.Value, unitWeight = _unitWeights[kv.Key] });
+            return s;
+        }
+
+        /// <summary>Obnoví obsah z uložení (nosnost se nekontroluje – uložení je autoritativní).</summary>
+        public void Restore(Snapshot s)
+        {
+            _counts.Clear(); _unitWeights.Clear(); CurrentWeightKg = 0f;
+            if (s?.items == null) return;
+            foreach (var e in s.items)
+            {
+                if (string.IsNullOrEmpty(e.id) || e.count <= 0) continue;
+                _counts[e.id] = e.count; _unitWeights[e.id] = e.unitWeight;
+                CurrentWeightKg += e.count * e.unitWeight;
+            }
+        }
+
         public bool TryRemove(string itemId, int amount = 1)
         {
             if (amount <= 0 || !Has(itemId, amount)) return false;

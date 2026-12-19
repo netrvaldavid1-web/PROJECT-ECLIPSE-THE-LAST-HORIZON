@@ -1,0 +1,8 @@
+﻿{
+  "name": "Eclipse.Save",
+  "rootNamespace": "Eclipse.Save",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Unity.InputSystem"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}
+

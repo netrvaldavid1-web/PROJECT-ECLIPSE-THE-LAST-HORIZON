@@ -1,0 +1,225 @@
+{
+ "id": "mara",
+ "speaker": {
+  "cs": "Mara Velen",
+  "en": "Mara Velen"
+ },
+ "entries": [
+  {
+   "when": [
+    {
+     "type": "flag",
+     "key": "ch1.k1_mini",
+     "op": "set"
+    }
+   ],
+   "node": "after"
+  },
+  {
+   "when": [
+    {
+     "type": "flag",
+     "key": "ch1.met_mara",
+     "op": "set"
+    }
+   ],
+   "node": "ask"
+  },
+  {
+   "when": [
+    {
+     "type": "flag",
+     "key": "ch1.tablet_checked",
+     "op": "set"
+    }
+   ],
+   "node": "meet"
+  },
+  {
+   "when": [],
+   "node": "stranger"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "stranger",
+   "text": {
+    "cs": "Hm? Promiň, čekám na někoho jiného.",
+    "en": "Hm? Sorry, I'm waiting for someone else."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  },
+  {
+   "id": "meet",
+   "text": {
+    "cs": "Ty máš kurýrní tablet. Modrá šňůrka, logo Rapid Aurelia. Sedmnáctého jsi měl doručovat, viď?",
+    "en": "You've got a courier tablet. Blue lanyard, Rapid Aurelia logo. You were supposed to deliver on the seventeenth, right?"
+   },
+   "set": [
+    {
+     "op": "set",
+     "key": "ch1.met_mara",
+     "value": "1"
+    }
+   ],
+   "next": "",
+   "choices": [
+    {
+     "text": {
+      "cs": "Obálku od E. V. Pro tebe.",
+      "en": "An envelope from E. V. For you."
+     },
+     "next": "ev",
+     "set": [],
+     "when": []
+    },
+    {
+     "text": {
+      "cs": "Kdo se ptá?",
+      "en": "Who's asking?"
+     },
+     "next": "who",
+     "set": [],
+     "when": []
+    }
+   ]
+  },
+  {
+   "id": "who",
+   "text": {
+    "cs": "Mara Velen, Velmont Herald. Teda bývalý Velmont Herald – redakce teď nemá proud ani střechu.",
+    "en": "Mara Velen, Velmont Herald. Well, former Velmont Herald – the newsroom has no power and no roof now."
+   },
+   "set": [],
+   "next": "ev",
+   "choices": []
+  },
+  {
+   "id": "ev",
+   "text": {
+    "cs": "E. V. mi slíbil důkazy. Schůzka osmnáctého se nekonala. Pak zhasl svět. Data v tvém tabletu můžou být jediná stopa.",
+    "en": "E. V. promised me evidence. The meeting on the eighteenth never happened. Then the world went dark. The data in your tablet might be the only lead."
+   },
+   "set": [],
+   "next": "ask",
+   "choices": []
+  },
+  {
+   "id": "ask",
+   "text": {
+    "cs": "Dej mi kopii. Rozšifruju ji a lidi se dozví, proč se to stalo. Nemáš právo to držet pod zámkem.",
+    "en": "Give me a copy. I'll decrypt it and people will learn why this happened. You have no right to keep it locked away."
+   },
+   "set": [],
+   "next": "",
+   "choices": [
+    {
+     "text": {
+      "cs": "Dobře. Kopie je tvoje.",
+      "en": "Fine. The copy is yours."
+     },
+     "next": "give_mara",
+     "set": [
+      {
+       "op": "set",
+       "key": "ch1.k1_mini",
+       "value": "mara"
+      }
+     ],
+     "when": []
+    },
+    {
+     "text": {
+      "cs": "Nejdřív to ukážu Radě obnovy. Ať je pořádek.",
+      "en": "I'll show it to the Restoration Council first. Order matters."
+     },
+     "next": "council",
+     "set": [
+      {
+       "op": "set",
+       "key": "ch1.k1_mini",
+       "value": "council"
+      }
+     ],
+     "when": []
+    },
+    {
+     "text": {
+      "cs": "Nikomu to nedám. Zatím ne.",
+      "en": "I'm not giving it to anyone. Not yet."
+     },
+     "next": "keep",
+     "set": [
+      {
+       "op": "set",
+       "key": "ch1.k1_mini",
+       "value": "keep"
+      }
+     ],
+     "when": []
+    },
+    {
+     "text": {
+      "cs": "Ještě si to rozmyslím.",
+      "en": "Let me think about it."
+     },
+     "next": "later",
+     "set": [],
+     "when": []
+    }
+   ]
+  },
+  {
+   "id": "later",
+   "text": {
+    "cs": "Nečekej moc dlouho. Kdo ví, kdo další ten tablet hledá.",
+    "en": "Don't wait too long. Who knows who else is looking for that tablet."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  },
+  {
+   "id": "give_mara",
+   "text": {
+    "cs": "Díky. Vážně. Ozvu se, až budu vědět víc – a ty se drž dál od šedých uniforem.",
+    "en": "Thanks. Really. I'll be in touch when I know more – and you stay away from the grey uniforms."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  },
+  {
+   "id": "council",
+   "text": {
+    "cs": "Radě? Vyslechnou tě, poděkují a soubor zmizí. Ale je to tvoje volba.",
+    "en": "The Council? They'll hear you out, thank you, and the file will vanish. But it's your call."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  },
+  {
+   "id": "keep",
+   "text": {
+    "cs": "Chytré. Nebo paranoidní. V tomhle městě je to teď jedno a totéž. Najdi mě, až si to rozmyslíš.",
+    "en": "Smart. Or paranoid. In this city right now, that's the same thing. Find me when you change your mind."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  },
+  {
+   "id": "after",
+   "text": {
+    "cs": "Pořád tu jsem. Moře je klidné, až moc klidné. Žádné lodě, žádný hluk.",
+    "en": "I'm still here. The sea is calm, too calm. No ships, no noise."
+   },
+   "set": [],
+   "next": "",
+   "choices": []
+  }
+ ]
+}

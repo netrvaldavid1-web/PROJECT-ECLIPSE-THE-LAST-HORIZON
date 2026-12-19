@@ -1,3 +1,4 @@
+using Eclipse.Core;
 using UnityEngine;
 
 namespace Eclipse.Gameplay.Interaction
@@ -5,13 +6,14 @@ namespace Eclipse.Gameplay.Interaction
     /// <summary>
     /// Otočné dveře. Pivot objektu je pant. Zamčené dveře potřebují předmět (klíč) v inventáři.
     /// </summary>
-    public sealed class Door : MonoBehaviour, IInteractable
+    public sealed class Door : MonoBehaviour, IInteractable, ISaveable
     {
         [SerializeField] float openAngle = 100f;
         [SerializeField] float speedDegrees = 160f;
         [SerializeField] bool locked;
         [SerializeField] string requiredItemId = "";
         [SerializeField] string lockedMessage = "Zamčeno.";
+        [SerializeField] string saveId;
 
         float _closedYaw, _currentOffset, _targetOffset;
 
@@ -27,9 +29,21 @@ namespace Eclipse.Gameplay.Interaction
             }
         }
 
-        public void Configure(bool isLocked, string keyItemId)
+        public void Configure(bool isLocked, string keyItemId, string id = null)
         {
             locked = isLocked; requiredItemId = keyItemId;
+            if (id != null) saveId = id;
+        }
+
+        public string SaveId => saveId;
+        [System.Serializable] struct State { public bool locked; public float offset; }
+        public string CaptureState() => JsonUtility.ToJson(new State { locked = locked, offset = _targetOffset });
+        public void RestoreState(string json)
+        {
+            var s = JsonUtility.FromJson<State>(json);
+            locked = s.locked; _targetOffset = s.offset; _currentOffset = s.offset;
+            var e = transform.localEulerAngles;
+            transform.localEulerAngles = new Vector3(e.x, _closedYaw + _currentOffset, e.z);
         }
 
         void Awake() => _closedYaw = transform.localEulerAngles.y;

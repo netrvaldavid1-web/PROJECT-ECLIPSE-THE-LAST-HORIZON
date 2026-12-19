@@ -1,0 +1,21 @@
+{
+  "id": "ch1_m2_supplies",
+  "kind": "main",
+  "title": { "cs": "Zásoby", "en": "Supplies" },
+  "startWhen": [ { "type": "flag", "key": "quest.ch1_m1_after72", "op": "==", "value": "done" } ],
+  "steps": [
+    { "id": "find",
+      "objective": { "cs": "Dojdi k lékárně U Přístavu na nábřeží, západně od tunelu.", "en": "Reach the Harbour Pharmacy on the waterfront, west of the tunnel." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.found_pharmacy", "op": "set" } ], "onComplete": [] },
+    { "id": "key",
+      "objective": { "cs": "Lékárna je zamčená. Mechanik Okafor opravoval její roletu – prohledej jeho dílnu.", "en": "The pharmacy is locked. Okafor the mechanic was fixing its shutter – search his workshop." },
+      "completeWhen": [ { "type": "item", "key": "key_pharmacy", "op": ">=", "value": "1" } ], "onComplete": [] },
+    { "id": "meds",
+      "objective": { "cs": "Vezmi z lékárny léky a chlazený inzulin.", "en": "Take the medicine and the chilled insulin from the pharmacy." },
+      "completeWhen": [ { "type": "item", "key": "medicine_box", "op": ">=", "value": "1" }, { "type": "item", "key": "insulin", "op": ">=", "value": "1" } ], "onComplete": [] },
+    { "id": "return",
+      "objective": { "cs": "Vrať se tunelem za Lenou do úkrytu.", "en": "Return through the tunnel to Lena in the shelter." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.meds_delivered", "op": "set" } ], "onComplete": [] }
+  ],
+  "onComplete": []
+}

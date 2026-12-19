@@ -1,0 +1,15 @@
+{
+  "id": "ch1_m1_after72",
+  "kind": "main",
+  "title": { "cs": "Po 72 hodinách", "en": "After 72 Hours" },
+  "startWhen": [],
+  "steps": [
+    { "id": "talk_lena",
+      "objective": { "cs": "Promluv si se zdravotnicí Lenou Morrow.", "en": "Talk to the medic Lena Morrow." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.met_lena", "op": "set" } ], "onComplete": [] },
+    { "id": "surface",
+      "objective": { "cs": "Vyjdi servisním tunelem na povrch do Harbor Lane.", "en": "Take the service tunnel up to Harbor Lane." },
+      "completeWhen": [ { "type": "flag", "key": "ch1.surface", "op": "set" } ], "onComplete": [] }
+  ],
+  "onComplete": []
+}

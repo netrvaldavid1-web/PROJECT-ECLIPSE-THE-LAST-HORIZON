@@ -1,0 +1,128 @@
+using System.Linq;
+using Eclipse.EditorTools;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Eclipse.Tests.EditorTools
+{
+    public class BlockoutMeshCombinerTests
+    {
+        GameObject _root;
+        Material _matA, _matB;
+        GameObject _interactive;
+
+        [SetUp]
+        public void SetUp()
+        {
+            // NewScene(Additive) selže při neuložené untitled scéně, CreateScene nejde v edit módu -> objekty žijí v aktivní scéně a TearDown je zničí.
+            _matA = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MatA" };
+            _matB = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "MatB" };
+
+            _root = new GameObject("Root");
+            // 40 kostek: 3 buňky (x ~ 10, 80, 150 při cellSize 64), 2 materiály (střídavě)
+            float[] xs = { 10f, 80f, 150f };
+            for (int i = 0; i < 40; i++)
+            {
+                var c = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                c.name = "Cube" + i;
+                c.transform.SetParent(_root.transform, false);
+                c.transform.position = new Vector3(xs[i % 3] + (i % 5), 0.5f, 3f);
+                c.GetComponent<MeshRenderer>().sharedMaterial = (i % 2 == 0) ? _matA : _matB;
+            }
+            // Cube i: buňka = i%3, materiál = i%2 -> všech 6 kombinací existuje (40 >= 6)
+
+            _interactive = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _interactive.name = "Door";
+            _interactive.transform.SetParent(_root.transform, false);
+            _interactive.transform.position = new Vector3(10f, 0.5f, 6f);
+            _interactive.GetComponent<MeshRenderer>().sharedMaterial = _matA;
+            _interactive.AddComponent<BoxCollider>();
+            _interactive.AddComponent<Light>();
+
+            var leaf = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            leaf.name = "LeafDoor";
+            leaf.transform.SetParent(_root.transform, false);
+            leaf.GetComponent<MeshRenderer>().sharedMaterial = _matA;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            if (_root != null) Object.DestroyImmediate(_root);
+            Object.DestroyImmediate(_matA);
+            Object.DestroyImmediate(_matB);
+        }
+
+        static int CountVerts(Transform t) =>
+            t.GetComponentsInChildren<MeshFilter>().Where(m => m.sharedMesh != null).Sum(m => m.sharedMesh.vertexCount);
+
+        [Test]
+        public void CombinesPerCellAndMaterial_KeepsCollidersAndInteractive()
+        {
+            var report = BlockoutMeshCombiner.Combine(_root.transform, 64f);
+
+            Assert.AreEqual(6, report.combinedObjects, report.ToString()); // 3 buňky × 2 materiály
+            Assert.AreEqual(40, report.renderersDisabled, report.ToString());
+            Assert.AreEqual(1, report.skippedInteractive, report.ToString());
+
+            var combinedRoot = _root.transform.Find("CombinedGeometry");
+            Assert.IsNotNull(combinedRoot);
+            Assert.AreEqual(6, combinedRoot.childCount);
+            foreach (Transform ch in combinedRoot)
+            {
+                StringAssert.StartsWith("Combined_", ch.name);
+                Assert.IsTrue(GameObjectUtility.GetStaticEditorFlags(ch.gameObject).HasFlag(StaticEditorFlags.BatchingStatic));
+            }
+
+            // originály: renderer vypnutý, collider zůstal
+            for (int i = 0; i < 40; i++)
+            {
+                var go = _root.transform.Find("Cube" + i).gameObject;
+                Assert.IsFalse(go.GetComponent<MeshRenderer>().enabled, go.name);
+                Assert.IsNotNull(go.GetComponent<BoxCollider>(), go.name);
+            }
+
+            // interaktivní a Leaf* nedotčené
+            Assert.IsTrue(_interactive.GetComponent<MeshRenderer>().enabled);
+            Assert.IsNotNull(_interactive.GetComponent<BoxCollider>());
+            Assert.IsTrue(_root.transform.Find("LeafDoor").GetComponent<MeshRenderer>().enabled);
+
+            // počet vertexů zachován (40 kostek × 24)
+            Assert.AreEqual(40 * 24, CountVerts(combinedRoot));
+        }
+
+        [Test]
+        public void RunningTwice_GivesSameResult()
+        {
+            var r1 = BlockoutMeshCombiner.Combine(_root.transform, 64f);
+            var r2 = BlockoutMeshCombiner.Combine(_root.transform, 64f);
+
+            Assert.AreEqual(r1.combinedObjects, r2.combinedObjects, r2.ToString());
+            Assert.AreEqual(r1.renderersDisabled, r2.renderersDisabled, r2.ToString());
+            Assert.AreEqual(r1.skippedInteractive, r2.skippedInteractive, r2.ToString());
+            Assert.AreEqual(1, _root.transform.Cast<Transform>().Count(t => t.name == "CombinedGeometry"));
+            Assert.AreEqual(40 * 24, CountVerts(_root.transform.Find("CombinedGeometry")));
+        }
+
+        [Test]
+        public void SavesMeshAssets_WhenFolderGiven()
+        {
+            const string folder = "Assets/_Project/Tests/EditMode/EditorTools/_TmpCombined";
+            try
+            {
+                var report = BlockoutMeshCombiner.Combine(_root.transform, 64f, folder);
+                Assert.AreEqual(6, report.combinedObjects);
+                var guids = AssetDatabase.FindAssets("t:Mesh", new[] { folder });
+                Assert.AreEqual(6, guids.Length);
+                // opakované spuštění přepíše stejné soubory
+                BlockoutMeshCombiner.Combine(_root.transform, 64f, folder);
+                Assert.AreEqual(6, AssetDatabase.FindAssets("t:Mesh", new[] { folder }).Length);
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
+    }
+}

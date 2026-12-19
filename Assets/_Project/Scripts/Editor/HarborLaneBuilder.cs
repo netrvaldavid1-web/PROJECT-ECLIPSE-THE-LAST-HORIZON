@@ -19,12 +19,13 @@ namespace Eclipse.EditorTools
     /// takže ji lze kdykoli zopakovat: menu Eclipse → Build Harbor Lane.
     /// </summary>
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
-    public static class HarborLaneBuilder
+    public static partial class HarborLaneBuilder
     {
         public const string ScenePath = "Assets/_Project/Scenes/World/HarborLane/HarborLane.unity";
         const string MatDir = "Assets/_Project/Art/Materials/Blockout";
         const string TexDir = "Assets/_Project/Art/Textures/Blockout";
         const float Floor = 3.2f;
+        const string CombinedMeshDir = "Assets/_Project/Scenes/World/HarborLane/CombinedMeshes";
 
         static readonly Dictionary<string, Material> Mats = new();
         static System.Random _rng;
@@ -48,14 +49,17 @@ namespace Eclipse.EditorTools
             BuildStreetProps();
             int interactables = BuildInteractables();
             var world = BuildWorldSystems();
-            var player = BuildPlayer(new Vector3(-12f, 0.2f, -67f), 0f);
+            var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir);
+            var player = BuildPlayer(PlayerStart, 90f);
+            var director = BuildChapter1(player, world);
             BakeNavMesh();
             int npcs = BuildNpcs(world.GetComponent<WorldTimeDriver>());
+            Debug.Log("Slučování meshů: " + combine);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
-            return $"Harbor Lane: {buildings} budov, {interactables} interaktivních objektů, {npcs} NPC, hráč '{player.name}'. Scéna: {ScenePath}";
+            return $"Harbor Lane: {combine.combinedObjects} sloučených meshů, {buildings} budov, {interactables} interaktivních objektů, {npcs} NPC, hráč '{player.name}'. Scéna: {ScenePath}";
         }
 
         // ---------- materiály ----------
@@ -432,7 +436,7 @@ namespace Eclipse.EditorTools
             leaf.transform.localScale = new Vector3(doorW, 2.15f, 0.06f);
             leaf.transform.localPosition = new Vector3(doorW / 2f, 1.075f, 0f);
             leaf.GetComponent<MeshRenderer>().sharedMaterial = doorMat;
-            hinge.gameObject.AddComponent<Door>().Configure(true, "key_workshop");
+            hinge.gameObject.AddComponent<Door>().Configure(true, "key_workshop", "door.workshop");
             n++;
             // proříznutí fasády v místě dveří: tmavý „otvor“ za dveřmi
             Box("DoorOpening", new Vector3(-10f, 1.1f, shopZ - hd + 0.01f), new Vector3(doorW, 2.2f, 0.02f), Mat("DarkOpening", new Color(0.03f, 0.03f, 0.03f), 0f), parent, false);
@@ -441,9 +445,11 @@ namespace Eclipse.EditorTools
             crate.AddComponent<Searchable>().Configure("Bedna s nářadím",
                 new Searchable.Entry { itemId = "key_workshop", displayName = "Klíč od dílny", amount = 1, unitWeightKg = 0.05f },
                 new Searchable.Entry { itemId = "bandage", displayName = "Obvaz", amount = 2, unitWeightKg = 0.05f });
+            crate.GetComponent<Searchable>().SetSaveId("container.quay_crate");
             n++;
 
             Vector3[] bottles = { new Vector3(-15f, 0.16f, -63.5f), new Vector3(-6.5f, 0.16f, -64.2f), new Vector3(-13f, 0.04f, -55f) };
+            int bi = 0;
             foreach (var b in bottles)
             {
                 var bottle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -452,13 +458,15 @@ namespace Eclipse.EditorTools
                 bottle.transform.position = b + Vector3.up * 0.14f;
                 bottle.transform.localScale = new Vector3(0.08f, 0.14f, 0.08f);
                 bottle.GetComponent<MeshRenderer>().sharedMaterial = bottleMat;
-                bottle.AddComponent<PickupItem>().Configure("water_bottle", "Láhev vody", 1, 0.55f);
+                bottle.AddComponent<PickupItem>().Configure("water_bottle", "Láhev vody", 1, 0.55f, "pickup.water_" + bi++);
                 n++;
             }
             var cabinet = Box("Cabinet_Searchable", new Vector3(-14.5f, 0.9f, shopZ + 3.5f), new Vector3(1.2f, 1.8f, 0.5f), crateMat, parent);
             cabinet.AddComponent<Searchable>().Configure("Skříňka",
                 new Searchable.Entry { itemId = "canned_food", displayName = "Konzerva", amount = 2, unitWeightKg = 0.4f },
-                new Searchable.Entry { itemId = "batteries_aa", displayName = "Baterie AA", amount = 4, unitWeightKg = 0.025f });
+                new Searchable.Entry { itemId = "batteries_aa", displayName = "Baterie AA", amount = 4, unitWeightKg = 0.025f },
+                new Searchable.Entry { itemId = "key_pharmacy", displayName = "Klíč od lékárny", amount = 1, unitWeightKg = 0f });
+            cabinet.GetComponent<Searchable>().SetSaveId("container.workshop_cabinet");
             n++;
             var lamp = new GameObject("Workshop_Lantern").AddComponent<Light>(); // svítilna na baterie uvnitř
             lamp.transform.SetParent(parent); lamp.transform.position = new Vector3(-8f, 1.6f, shopZ + 2f);

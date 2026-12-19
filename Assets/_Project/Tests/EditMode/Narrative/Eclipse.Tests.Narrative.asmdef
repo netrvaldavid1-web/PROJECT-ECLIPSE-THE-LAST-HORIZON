@@ -1,0 +1,10 @@
+{
+  "name": "Eclipse.Tests.Narrative",
+  "rootNamespace": "Eclipse.Tests",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay", "Eclipse.Narrative", "Eclipse.Save", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Eclipse.Narrative",
+  "rootNamespace": "Eclipse.Narrative",
+  "references": ["Eclipse.Core", "Eclipse.Gameplay"],
+  "autoReferenced": true,
+  "noEngineReferences": false
+}
