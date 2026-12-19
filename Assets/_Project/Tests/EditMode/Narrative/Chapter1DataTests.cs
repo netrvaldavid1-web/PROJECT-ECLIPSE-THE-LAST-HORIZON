@@ -11,7 +11,7 @@ namespace Eclipse.Tests
     {
         const string Dir = "Assets/_Project/Data/Narrative/Chapter1";
         static T Load<T>(string file) => JsonUtility.FromJson<T>(File.ReadAllText(Path.Combine(Dir, file)));
-        static readonly string[] QuestFiles = { "Q1_After72Hours.json", "Q2_Supplies.json", "Q3_CourierTablet.json" };
+        static readonly string[] QuestFiles = { "Q1_After72Hours.json", "Q2_Supplies.json", "Q3_CourierTablet.json", "Q4_Radio.json" };
 
         [Test] public void DialoguesAreValid()
         {
@@ -83,6 +83,20 @@ namespace Eclipse.Tests
 
             var after = new DialogueRunner(lena, ctx); after.Start();
             Assert.AreEqual("k1_" + k1, after.Current.id, "Lena reacts to the choice");
+            while (!after.IsFinished) after.Continue();
+
+            // Mise 4 – Rozhlas
+            runner.Evaluate();
+            Assert.AreEqual("active:cabinet", ctx.Flags.Get("quest.ch1_m4_radio"));
+            var brief = new DialogueRunner(lena, ctx); brief.Start();
+            Assert.AreEqual("radio_go", brief.Current.id, "k1 reaction plays once, then the radio brief");
+            ctx.Flags.Set("ch1.m4_at_cabinet", "1"); runner.Evaluate();
+            Assert.AreEqual("active:power", ctx.Flags.Get("quest.ch1_m4_radio"));
+            ctx.Flags.Set("ch1.radio_on", "1"); runner.Evaluate();
+            Assert.AreEqual("active:report", ctx.Flags.Get("quest.ch1_m4_radio"));
+            Talk(lena);
+            Assert.AreEqual("done", ctx.Flags.Get("quest.ch1_m4_radio"));
+            Assert.IsTrue(ctx.Flags.Has("ch1.m4_done"));
         }
 
         [Test] public void Mara_LaterKeepsQuestOpen()

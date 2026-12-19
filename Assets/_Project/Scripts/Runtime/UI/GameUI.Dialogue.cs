@@ -38,14 +38,20 @@ namespace Eclipse.UI
         {
             if (runner == null || runner.IsFinished) return;
             if (IsTabletOpen) CloseTablet();
+            if (_runner != null) _runner.GroupVoteProposed -= OnGroupVoteProposed;
             _runner = runner;
+            _runner.GroupVoteProposed += OnGroupVoteProposed;
             _choiceIndex = 0;
             ApplyModal();
             RenderDialogue();
         }
 
+        // Volba se stala skupinovým hlasováním: rozhovor končí, výsledek ukáže panel hlasování.
+        void OnGroupVoteProposed(Eclipse.Narrative.Voting.GroupVoteRequest _) => CloseDialogue();
+
         public void CloseDialogue()
         {
+            if (_runner != null) _runner.GroupVoteProposed -= OnGroupVoteProposed;
             _runner = null;
             _choiceEls.Clear();
             _choices?.Clear();

@@ -5,6 +5,7 @@ using Eclipse.Gameplay;
 using Eclipse.Gameplay.Interaction;
 using Eclipse.Gameplay.Survival;
 using Eclipse.Narrative;
+using Eclipse.Narrative.Voting;
 using Eclipse.UI;
 using NUnit.Framework;
 using UnityEngine;
@@ -73,6 +74,9 @@ namespace Eclipse.Tests.UI
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            GroupVoteHub.Publish(null, null);
+            GroupVoteHub.CastHandler = null;
+            GameUI.VoteResultSeconds = 5f;
             Object.Destroy(_uiGo);
             Object.Destroy(_worldGo);
             Object.Destroy(_playerGo);
@@ -406,6 +410,69 @@ namespace Eclipse.Tests.UI
             _ui.CloseDialogue();
             yield return null;
             Assert.That(_player.InputLocked, Is.False);
+        }
+
+        static GroupVoteRequest VoteRequest() => new GroupVoteRequest
+        {
+            voteId = "v1", prompt = L("Kam půjdeme?", "Where do we go?"),
+            options =
+            {
+                new GroupVoteOption { id = "a", label = L("K přístavu", "To the port") },
+                new GroupVoteOption { id = "b", label = L("Zůstaneme", "We stay") },
+            }
+        };
+
+        static VoteSnapshot VoteSnap(VoteOutcome outcome, int ca, int cb, string win = null, VoteMode mode = VoteMode.Majority)
+            => new VoteSnapshot { id = "v1", options = new[] { "a", "b" }, counts = new[] { ca, cb }, remainingSeconds = 90f, outcome = outcome, winningOption = win, mode = mode };
+
+        [UnityTest]
+        public IEnumerator Vote_HiddenByDefault_ShowsRows_CastsAndShowsResult()
+        {
+            Assert.That(Shown(Q("vote")), Is.False, "vote panel hidden by default");
+            var casts = new List<string>();
+            GroupVoteHub.CastHandler = id => casts.Add(id);
+            GroupVoteHub.Publish(VoteSnap(VoteOutcome.Pending, 1, 0), VoteRequest());
+            yield return null;
+            Assert.That(Shown(Q("vote")), Is.True, "vote panel visible");
+            Assert.That(_ui.VoteRowCount, Is.EqualTo(2), "two rows");
+            Assert.That(Q<Label>("vote-prompt").text, Is.EqualTo("Kam půjdeme?"), "prompt text");
+            Assert.That(Shown(Q("vote-note")), Is.False, "no host note in majority mode");
+            Assert.That(_player.InputLocked, Is.False, "vote is not modal");
+
+            Click(Q("vote-btn-2"));
+            Assert.That(casts, Is.EqualTo(new[] { "b" }), "cast recorded");
+            Assert.That(_ui.LocalVotePick, Is.EqualTo("b"));
+            Assert.That(Q("vote-row-2").ClassListContains("vote-row--mine"), Is.True, "own pick highlighted");
+
+            GroupVoteHub.Publish(VoteSnap(VoteOutcome.Pending, 1, 1, null, VoteMode.HostDecides), VoteRequest());
+            yield return null;
+            Assert.That(Shown(Q("vote-note")), Is.True, "host decides note");
+
+            GameUI.VoteResultSeconds = 0.3f;
+            GroupVoteHub.Publish(VoteSnap(VoteOutcome.Decided, 2, 1, "a"), VoteRequest());
+            yield return null;
+            Assert.That(Q<Label>("vote-result").text, Is.EqualTo("Skupina rozhodla: K přístavu"), "result text");
+            Assert.That(Shown(Q("vote-mine")), Is.True, "own differing pick shown");
+            Assert.That(Q<Label>("vote-mine").text, Does.Contain("Zůstaneme"), "own pick label");
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(Shown(Q("vote")), Is.False, "panel hidden after result delay");
+        }
+
+        [UnityTest]
+        public IEnumerator Vote_NoVotes_ShowsTextThenHides_AndNullHides()
+        {
+            GameUI.VoteResultSeconds = 0.3f;
+            GroupVoteHub.Publish(VoteSnap(VoteOutcome.NoVotes, 0, 0), VoteRequest());
+            yield return null;
+            Assert.That(Q<Label>("vote-result").text, Is.EqualTo("Nikdo nehlasoval"), "no votes text");
+            yield return new WaitForSeconds(0.6f);
+            Assert.That(Shown(Q("vote")), Is.False, "hidden after no votes");
+            GroupVoteHub.Publish(VoteSnap(VoteOutcome.Pending, 0, 0), VoteRequest());
+            yield return null;
+            Assert.That(Shown(Q("vote")), Is.True, "visible while pending");
+            GroupVoteHub.Publish(null, null);
+            yield return null;
+            Assert.That(Shown(Q("vote")), Is.False, "hidden when snapshot is null");
         }
     }
 }

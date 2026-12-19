@@ -37,6 +37,7 @@ namespace Eclipse.EditorTools
                 AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "Q1_After72Hours.json"),
                 AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "Q2_Supplies.json"),
                 AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "Q3_CourierTablet.json"),
+                AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "Q4_Radio.json"),
             });
             SetRef(director, "inventory", player.GetComponent<PlayerInventory>());
             var save = sys.AddComponent<SaveService>();
@@ -54,6 +55,7 @@ namespace Eclipse.EditorTools
             BuildPharmacy(root, director);
             BuildMara(root, director);
             BuildDocuments(root, director);
+            BuildRadio(root, director);
             return director;
         }
 

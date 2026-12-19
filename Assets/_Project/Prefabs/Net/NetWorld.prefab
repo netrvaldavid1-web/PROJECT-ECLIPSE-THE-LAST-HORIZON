@@ -82,3 +82,4 @@ MonoBehaviour:
   weather: {fileID: 0}
   voteMode: 0
   interactRange: 4
+  discussionSeconds: 120

@@ -29,6 +29,16 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="vote" class="vote hidden">
+            <ui:Label name="vote-title" class="vote__title" />
+            <ui:Label name="vote-prompt" class="vote__prompt" />
+            <ui:Label name="vote-note" class="vote__note hidden" />
+            <ui:VisualElement name="vote-rows" class="vote__rows" />
+            <ui:Label name="vote-result" class="vote__result hidden" />
+            <ui:Label name="vote-mine" class="vote__mine hidden" />
+            <ui:Label name="vote-timer" class="vote__timer" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="tablet-layer" class="tablet-layer hidden">
             <ui:VisualElement name="tablet" class="tablet">
                 <ui:VisualElement class="screw screw--tl" picking-mode="Ignore" />

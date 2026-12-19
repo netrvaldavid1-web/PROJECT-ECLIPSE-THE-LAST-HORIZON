@@ -22,6 +22,7 @@ namespace Eclipse.Net
         [SerializeField] WeatherController weather;
         [SerializeField] VoteMode voteMode = VoteMode.Majority;
         [SerializeField] float interactRange = 4f;
+        [SerializeField, Range(60f, 180f)] float discussionSeconds = 120f; // GDD 8.4, nastavuje hostitel
 
         public static NetWorld Instance { get; private set; }
 
@@ -30,6 +31,7 @@ namespace Eclipse.Net
 
         Dictionary<string, ISaveable> _saveables;
         VoteSession _vote;
+        GroupVoteRequest _request;
         float _nextClockPush, _nextVotePush;
 
         public VoteSnapshot CurrentVote { get; private set; }
@@ -51,6 +53,10 @@ namespace Eclipse.Net
             if (time == null) time = FindAnyObjectByType<WorldTimeDriver>();
             if (weather == null) weather = FindAnyObjectByType<WeatherController>();
             Interactor.Router = RouteInteraction;
+            GroupVoteHub.IsGroupSession = () => NetworkManager != null && NetworkManager.ConnectedClientsIds.Count > 1;
+            GroupVoteHub.Propose = r => StartVoteRpc(JsonUtility.ToJson(r));
+            GroupVoteHub.CastHandler = CastVote;
+            Party.CountProvider = () => NetworkManager != null ? NetworkManager.ConnectedClientsIds.Count : 1;
             if (IsServer)
             {
                 director.Flags.Changed += OnServerFlagChanged;
@@ -68,6 +74,10 @@ namespace Eclipse.Net
         {
             if (Instance == this) Instance = null;
             Interactor.Router = null;
+            GroupVoteHub.IsGroupSession = null;
+            GroupVoteHub.Propose = null;
+            GroupVoteHub.CastHandler = null;
+            Party.CountProvider = null;
             if (director != null)
             {
                 director.Flags.Changed -= OnServerFlagChanged;
@@ -239,33 +249,45 @@ namespace Eclipse.Net
         }
 
         // ---------------- hlasování (GDD 8.4) ----------------
-        /// <summary>Kdokoli požádá o skupinové hlasování; server ho spustí, pokud žádné neběží.</summary>
-        public void RequestVote(string voteId, string[] options, float discussionSeconds)
-            => StartVoteRpc(voteId, string.Join("|", options), discussionSeconds);
+        /// <summary>Hlasování bez dialogu (testy, ladění): možnosti bez efektů, výsledek jen v příznaku vote.&lt;id&gt;.</summary>
+        public void RequestVote(string voteId, string[] options, float seconds)
+        {
+            var r = new GroupVoteRequest { voteId = voteId, prompt = new LocText { cs = voteId, en = voteId } };
+            foreach (var o in options) r.options.Add(new GroupVoteOption { id = o, label = new LocText { cs = o, en = o } });
+            StartVoteRpc(JsonUtility.ToJson(r), seconds);
+        }
 
         public void CastVote(string option) => CastVoteRpc(option);
 
         [Rpc(SendTo.Server)]
-        void StartVoteRpc(string voteId, string optionsJoined, float seconds)
+        void StartVoteRpc(string requestJson, float seconds = -1f, RpcParams rpc = default)
         {
             if (_vote != null && _vote.Outcome == VoteOutcome.Pending) return;
-            if (director.Flags.Has("vote." + voteId)) return; // o této volbě už skupina rozhodla
-            _vote = new VoteSession(voteId, optionsJoined.Split('|'), NetworkManager.ConnectedClientsIds,
-                                    NetworkManager.LocalClientId, seconds, voteMode);
+            var r = JsonUtility.FromJson<GroupVoteRequest>(requestJson);
+            if (r == null || string.IsNullOrEmpty(r.voteId) || r.options.Count < 2) return;
+            if (director.Flags.Has("vote." + r.voteId)) return; // o této volbě už skupina rozhodla
+            var ids = new List<string>();
+            foreach (var o in r.options) ids.Add(o.id);
+            _request = r;
+            _vote = new VoteSession(r.voteId, ids, NetworkManager.ConnectedClientsIds, NetworkManager.LocalClientId,
+                                    seconds > 0f ? seconds : discussionSeconds, voteMode);
             _vote.Completed += OnVoteCompleted;
-            PushVote();
+            if (!string.IsNullOrEmpty(r.initiatorChoice)) _vote.Vote(rpc.Receive.SenderClientId, r.initiatorChoice);
+            if (_vote.Outcome == VoteOutcome.Pending) PushVote();
         }
 
         [Rpc(SendTo.Server)]
         void CastVoteRpc(string option, RpcParams rpc = default)
         {
-            if (_vote != null && _vote.Vote(rpc.Receive.SenderClientId, option)) PushVote();
+            if (_vote != null && _vote.Vote(rpc.Receive.SenderClientId, option) && _vote.Outcome == VoteOutcome.Pending) PushVote();
         }
 
         void OnVoteCompleted(VoteSession v)
         {
             if (v.Outcome == VoteOutcome.Decided)
             {
+                foreach (var o in _request.options)
+                    if (o.id == v.WinningOption) NarrativeLogic.ApplyAll(o.effects, director);
                 director.Flags.Set("vote." + v.Id, v.WinningOption);
                 // GDD 8.4 bod 5: kdo hlasoval jinak, má záznam v osobním deníku.
                 foreach (ulong id in v.Dissenters) director.Flags.Set($"journal.vote.{v.Id}.{id}", v.VoteOf(id));
@@ -274,12 +296,13 @@ namespace Eclipse.Net
             PushVote();
         }
 
-        void PushVote() => VoteRpc(JsonUtility.ToJson(_vote.Capture()));
+        void PushVote() => VoteRpc(JsonUtility.ToJson(_vote.Capture()), JsonUtility.ToJson(_request));
 
         [Rpc(SendTo.Everyone)]
-        void VoteRpc(string json)
+        void VoteRpc(string snapshotJson, string requestJson)
         {
-            CurrentVote = JsonUtility.FromJson<VoteSnapshot>(json);
+            CurrentVote = JsonUtility.FromJson<VoteSnapshot>(snapshotJson);
+            GroupVoteHub.Publish(CurrentVote, JsonUtility.FromJson<GroupVoteRequest>(requestJson));
             VoteChanged?.Invoke(CurrentVote);
         }
     }

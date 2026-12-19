@@ -24,6 +24,7 @@ namespace Eclipse.Narrative
             ["key_pharmacy"] = new Item { Id = "key_pharmacy", Cs = "Klíč od lékárny", En = "Pharmacy key", WeightKg = 0f, Category = "key" },
             ["courier_tablet"] = new Item { Id = "courier_tablet", Cs = "Kurýrní tablet", En = "Courier tablet", WeightKg = 0f, Category = "story" },
             ["data_card"] = new Item { Id = "data_card", Cs = "Paměťová karta z tabletu", En = "Tablet memory card", WeightKg = 0f, Category = "story" },
+            ["fuse_wedge"] = new Item { Id = "fuse_wedge", Cs = "Dřevěný klín na pojistku", En = "Wooden fuse wedge", WeightKg = 0.1f, Category = "tool" },
         };
 
         public static Item Find(string id) => id != null && Items.TryGetValue(id, out var i) ? i : null;

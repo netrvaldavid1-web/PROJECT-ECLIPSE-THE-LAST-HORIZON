@@ -47,6 +47,7 @@ namespace Eclipse.UI
             _promptLabel = root.Q<Label>("prompt-text");
             _active.Clear();
             QueryDialogue(root);
+            QueryVote(root);
             QueryTablet(root);
         }
 

@@ -8,6 +8,8 @@
 | ![](img/faze4_01_host.png) | Pohled hostitele v krytu – klient (červená postava, slot 1) stojí vedle; HUD ukazuje sdílený úkol „Zásoby“. |
 | ![](img/faze4_02_klient.png) | Pohled klienta (virtuální hráč MPPM) – stejný úkol, zrcadlený ze serveru. Snímek je roztažený, protože klon má malé herní okno; ve hře to tak není. |
 | ![](img/faze4_03_solo.png) | Sólo hra = hostitel bez dalších hráčů (stejná cesta kódu). |
+| ![](img/faze4_04_hlasovani.png) | **4b:** volba K1 u Mary jako skupinové hlasování – panel u hostitele poté, co klient hlasoval pro Radu obnovy. |
+| ![](img/faze4_05_rozhlas.png) | **4b:** mise 4 „Rozhlas“ splněna ve dvou – klient drží pojistku A, hostitel zaklínoval B a zapnul vypínač. |
 
 ## 1. Co bylo dokončeno
 | Funkce | Stav |
@@ -21,6 +23,10 @@
 | Inventář: server-autoritativní, posílá se vlastníkovi; lokální spotřeba klienta se hlásí serveru | implementovaná |
 | Synchronizace herního času a počasí | implementovaná |
 | Skupinové hlasování podle GDD 8.4 (`VoteSession` + síťová vrstva) | otestovaná |
+| **4b:** Volba K1 v dialogu s Marou jako skupinové hlasování (ve skupině; sólo beze změny) | otestovaná |
+| **4b:** Panel hlasování (možnosti, průběžné hlasy, odpočet, výsledek, zápis nesouhlasu do deníku, klávesy 1–4) | otestovaná |
+| **4b:** Mise 4 „Rozhlas“ – první kooperativní úkol (2 pojistky + vypínač, klíny škálují podle počtu hráčů: sólo 2, dva 1, tři a více 0) | otestovaná |
+| **4b:** Hlášení nemocnice z rozhlasu (ElevenLabs, hlas „David“, CZ, 10 s) – prototyp | implementovaná |
 | Ukládání ve hře více hráčů (ukládá hostitel, kopie cizích hráčů se vynechávají, po načtení se stav rozešle) | implementovaná |
 
 ## 2. Co skutečně funguje (ověřeno ve dvou procesech)
@@ -29,26 +35,35 @@ Hlavní editor jako hostitel a virtuální hráč „Player 2“ jako klient. Vs
 - Klient sebere lahev vody → u obou je předmět sebraný a skrytý; voda je jen v inventáři klienta.
 - Klient nastaví příznak setkání s Lenou → server posune úkol 1 → klient vidí krok „surface“ v HUD.
 - Pod simulovaným zpožděním 150 ms ± 30 ms a 2% ztrátou paketů: úkol 1 dokončen, úkol 2 aktivní, shodně u obou. Zamčené dveře zůstaly zamčené, protože klient neměl klíč – správně.
+- **4b – K1:** klient mluví s Marou a zvolí „Radě obnovy“ → dialog se zavře, oběma se ukáže panel hlasování. Hostitel zvolí „Kopie je tvoje“ → remíza 1:1, rozhodl vedoucí → `ch1.k1_mini=mara`, úkol 3 hotov u obou; klientovi panel ukáže „Tvůj hlas … zapsáno do deníku“.
+- **4b – Rozhlas:** klient drží pojistku A (odejde-li dál než 2,2 m, pustí ji), hostitel nejdřív zkusí vypínač (odmítnut), vezme 2 klíny z bedny, zaklínuje B (ve dvou smí jen 1 klín) a zapne → `ch1.radio_on` u obou, hlášení hraje v obou instancích, úkol přejde na „vrať se za Lenou“.
 - Hlasování: klient ho spustí a hlasuje „council“, hostitel „mara“. Remízu 1:1 rozhodl hlas vedoucího (hostitele) a hlasování skončilo dřív, protože hlasovali všichni. Výsledek `vote.test_k1=mara` a záznam v deníku nesouhlasícího hráče jsou u obou.
 
 ## 3. Co bylo otestováno
-- EditMode **89/89**: EditMode 22, World 12, Survival 12, Narrative 24, EditorTools 3, **Voting 16 (nové)**.
-- PlayMode **10/10**: Player 4, UI 6.
+- EditMode **93/93** (po 4b): mimo jiné Narrative 28 (nově: K1 jako hlasování, celá hlavní linka včetně mise 4), Voting 16.
+- PlayMode **12/12**: Player 4, UI 8 (nově panel hlasování).
 - Sonda podle brány ověření (start relace, spawn registrovaného prefabu, čtení NetworkVariable) – viz NETWORKING.md, bod 5.
 - `netcode.gameobjects audit`: 0 chyb, 0 varování. Konzole hostitele i klienta: 0 chyb.
 
 ## 4. Nalezené chyby
 - Objekt sdíleného světa umístěný ve scéně se u klienta nespawnul („NetworkPrefab could not be found“). NGO bez správy scén páruje objekty ve scéně jako prefaby.
 - Varování UAL0010/13 (Unity 6.7): typy se statickými členy potřebují atribut životního cyklu.
+- **4b:** Po úpravě stylů se celé HUD vykreslovalo bez vzhledu. Téma `EclipseTheme.tss` importovalo `GameUI.uss` absolutní cestou `project://database/...` a Unity 6.7 ji při reimportu hlásilo jako neplatnou (import = null).
+- **4b:** Tlačítko „Hlasovat“ přetékalo z panelu u dvouřádkových možností.
+- **4b:** Lena opakovala reakci na volbu K1 donekonečna a k briefingu mise 4 se nedostala.
 
 ## 5. Opravené chyby
 - `NetWorld` je nyní registrovaný prefab spawnovaný hostitelem.
-- Doplněn `[AutoStaticsCleanup]` a `partial` (Interactor, NetPlayer, NetWorld) → 0 varování.
+- Doplněn `[AutoStaticsCleanup]` a `partial` (Interactor, NetPlayer, NetWorld, CoopFuse, Party) → 0 varování.
+- Téma importuje styly relativně (`@import url("GameUI.uss")`) – ověřeno u hostitele i klienta.
+- Řádky hlasování mají pevnou šířku tlačítka a počtu; text se zalamuje.
+- Reakce Leny na K1 zazní jednou (`ch1.k1_reacted`), pak přijde mise 4.
+- Dialog se zavře i při zahájení hlasování mimo vlastní kliknutí v UI.
 
 ## 6. Co není dokončeno
 - **Připojení kódem přes internet (Relay / sessions)** – vyžaduje propojení projektu s Unity Cloud (tvůj souhlas, viz bod 9). Teď jen LAN/IP.
-- **Mise 4 „Rozhlas“** jako první kooperativní úkol – posunuto do fáze 4b.
-- **UI hlasování** (panel s možnostmi a odpočtem) a napojení na volbu K1 v dialogu s Marou – logika a síť hotové, panel chybí.
+- Mise 4 má zatím primitivní rekvizity (kvádry) a jen české hlášení; anglická verze hlášení chybí.
+- Hlasování a mise 4 ověřeny se 2 hráči; varianta „3+ hráčů bez klínů“ je jen v logice (`AllowedWedges`), ne v běhu.
 - NPC s denním režimem nejsou replikované (každá instance je simuluje sama podle sdíleného času).
 - Inventáře a potřeby klientů se neukládají; hráči se navzájem nesrážejí (kolize mají jen lokální hráči).
 - Menu „Hostovat / Připojit“ – zatím automatický start.
@@ -64,7 +79,8 @@ Hlavní editor jako hostitel a virtuální hráč „Player 2“ jako klient. Vs
 
 ## 9. Co dál
 - **Fáze 4b (potřebuji tvůj souhlas):** propojit projekt s Unity Cloud, aby fungovalo „hostuj → pošli kód → připoj se“ přes internet. Propojení zapíše ID projektu do nastavení. Unity Relay má bezplatnou úroveň; před použitím ověřím aktuální limity a ceny.
-- Panel hlasování v UI, volba K1 jako skupinové hlasování, mise 4 *Rozhlas*, menu hostování a připojení.
+- Menu hostování a připojení, replikace NPC, ukládání inventářů klientů.
+- Pak fáze 5 dle plánu.
 
 ## 10. Lze bezpečně pokračovat?
-Ano. Jádro multiplayeru je **prototyp ověřený ve dvou procesech** (hostitel + klient, i se zpožděním sítě). Hra pro jednoho hráče běží stejnou cestou jako hostitel a všechny dosavadní testy procházejí.
+Ano. Fáze 4 i 4b (hlasování K1, panel, mise Rozhlas) jsou **prototyp ověřený ve dvou procesech**. Jádro multiplayeru je (hostitel + klient, i se zpožděním sítě). Hra pro jednoho hráče běží stejnou cestou jako hostitel a všechny dosavadní testy procházejí.

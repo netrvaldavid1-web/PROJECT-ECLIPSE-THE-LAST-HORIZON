@@ -58,3 +58,5 @@ Multiplayer Play Mode, scénář `CoopTwo` (hlavní editor = hostitel, virtuáln
 - Klient: `NarrativeDirector.SetRemote()` – úkoly nevyhodnocuje, efekty dialogů a příznaky posílá serveru (`EffectRpc`).
 - Interakce s ukládanými objekty (dveře, předměty, kontejnery) jdou přes `Interactor.Router` na server (`InteractRpc`, kontrola vzdálenosti 4 m); dialog, cestování tunelem a dokumenty běží lokálně.
 - Ukládá jen hostitel (svět + jeho hráč). Inventáře a potřeby klientů se zatím neukládají.
+- **4b – skupinové volby:** uzel dialogu s `groupVote` se ve skupině (víc než 1 klient) nepotvrdí lokálně; `DialogueRunner` sestaví `GroupVoteRequest` (možnosti = volby s efekty) a `GroupVoteHub.Propose` ho pošle serveru (`StartVoteRpc`). Hlas iniciátora se započte hned. Výsledek aplikuje server (efekty vítězné možnosti, `vote.<id>`, deník nesouhlasu).
+- **4b – kooperativní mise:** `Party.Count` dodává síťová vrstva (počet připojených klientů). `CoopFuse` drží stav v příznaku světa (`held`/`wedged`); držení je lokální u hráče, který stojí u pojistky, a při odchodu se uvolní. Klíny: `max(0, 3 − hráči)`.

@@ -1,359 +1,461 @@
 {
- "id": "lena",
- "speaker": {
-  "cs": "Lena Morrow",
-  "en": "Lena Morrow"
- },
- "entries": [
-  {
-   "when": [
-    {
-     "type": "flag",
-     "key": "ch1.k1_mini",
-     "op": "==",
-     "value": "mara"
-    }
-   ],
-   "node": "k1_mara"
+  "id": "lena",
+  "speaker": {
+    "cs": "Lena Morrow",
+    "en": "Lena Morrow"
   },
-  {
-   "when": [
+  "entries": [
     {
-     "type": "flag",
-     "key": "ch1.k1_mini",
-     "op": "==",
-     "value": "council"
-    }
-   ],
-   "node": "k1_council"
-  },
-  {
-   "when": [
-    {
-     "type": "flag",
-     "key": "ch1.k1_mini",
-     "op": "==",
-     "value": "keep"
-    }
-   ],
-   "node": "k1_keep"
-  },
-  {
-   "when": [
-    {
-     "type": "item",
-     "key": "medicine_box",
-     "op": ">=",
-     "value": "1"
+      "when": [
+        {
+          "type": "flag",
+          "key": "ch1.k1_mini",
+          "op": "==",
+          "value": "mara"
+        },
+        {
+          "type": "flag",
+          "key": "ch1.k1_reacted",
+          "op": "unset"
+        }
+      ],
+      "node": "k1_mara"
     },
     {
-     "type": "item",
-     "key": "insulin",
-     "op": ">=",
-     "value": "1"
+      "when": [
+        {
+          "type": "flag",
+          "key": "ch1.k1_mini",
+          "op": "==",
+          "value": "council"
+        },
+        {
+          "type": "flag",
+          "key": "ch1.k1_reacted",
+          "op": "unset"
+        }
+      ],
+      "node": "k1_council"
     },
     {
-     "type": "flag",
-     "key": "ch1.meds_delivered",
-     "op": "unset"
-    }
-   ],
-   "node": "deliver"
-  },
-  {
-   "when": [
-    {
-     "type": "flag",
-     "key": "ch1.tablet_checked",
-     "op": "set"
-    }
-   ],
-   "node": "go_mara"
-  },
-  {
-   "when": [
-    {
-     "type": "flag",
-     "key": "ch1.met_lena",
-     "op": "set"
-    }
-   ],
-   "node": "reminder"
-  },
-  {
-   "when": [],
-   "node": "wake"
-  }
- ],
- "nodes": [
-  {
-   "id": "wake",
-   "text": {
-    "cs": "Klid. Nevstávej tak rychle. Jsi v úkrytu pod nemocnicí St. Aurel. Přinesli tě z metra – byl jsi dole tři dny.",
-    "en": "Easy. Don't get up so fast. You're in the shelter under St. Aurel hospital. They carried you out of the metro – you were down there three days."
-   },
-   "set": [],
-   "next": "wake2",
-   "choices": []
-  },
-  {
-   "id": "wake2",
-   "text": {
-    "cs": "Jsem Lena. Zdravotnice. A teď i správkyně tohohle sklepa.",
-    "en": "I'm Lena. A medic. And now the manager of this cellar, too."
-   },
-   "set": [],
-   "next": "",
-   "choices": [
-    {
-     "text": {
-      "cs": "Co se vlastně stalo?",
-      "en": "What actually happened?"
-     },
-     "next": "what",
-     "set": [],
-     "when": []
+      "when": [
+        {
+          "type": "flag",
+          "key": "ch1.k1_mini",
+          "op": "==",
+          "value": "keep"
+        },
+        {
+          "type": "flag",
+          "key": "ch1.k1_reacted",
+          "op": "unset"
+        }
+      ],
+      "node": "k1_keep"
     },
     {
-     "text": {
-      "cs": "Jsem v pořádku. Co potřebuješ?",
-      "en": "I'm fine. What do you need?"
-     },
-     "next": "need",
-     "set": [],
-     "when": []
-    }
-   ]
-  },
-  {
-   "id": "what",
-   "text": {
-    "cs": "Sedmnáctého v noci zhaslo celé město. Proud, telefony, auta – všechno najednou. Nikdo pořádně neví proč. A na obloze od té doby visí ten prstenec.",
-    "en": "On the night of the seventeenth the whole city went dark. Power, phones, cars – all at once. Nobody really knows why. And ever since, that ring has hung in the sky."
-   },
-   "set": [],
-   "next": "need",
-   "choices": []
-  },
-  {
-   "id": "need",
-   "text": {
-    "cs": "Potřebuju pomoct. Dochází nám inzulin a obvazy. Lékárna U Přístavu v Harbor Lane byla zavřená, ještě než to začalo – mohla by být netknutá.",
-    "en": "I need help. We're running out of insulin and bandages. The Harbour Pharmacy in Harbor Lane was closed before all this started – it might be untouched."
-   },
-   "set": [
-    {
-     "op": "set",
-     "key": "doc.pharmacy_list",
-     "value": "1"
+      "when": [
+        {
+          "type": "flag",
+          "key": "quest.ch1_m4_radio",
+          "op": "==",
+          "value": "active:report"
+        }
+      ],
+      "node": "radio_done"
     },
     {
-     "op": "set",
-     "key": "ch1.met_lena",
-     "value": "1"
-    }
-   ],
-   "next": "need2",
-   "choices": []
-  },
-  {
-   "id": "need2",
-   "text": {
-    "cs": "Seznam máš v tabletu. Servisní tunel vede z úkrytu až k přístavu. Vezmi si vodu, venku nic neteče.",
-    "en": "The list is on your tablet. The service tunnel runs from the shelter all the way to the harbour. Take water – nothing runs out there."
-   },
-   "set": [],
-   "next": "",
-   "choices": [
-    {
-     "text": {
-      "cs": "Udělám to.",
-      "en": "I'll do it."
-     },
-     "next": "bye",
-     "set": [],
-     "when": []
+      "when": [
+        {
+          "type": "flag",
+          "key": "quest.ch1_m4_radio",
+          "op": "==",
+          "value": "active:cabinet"
+        }
+      ],
+      "node": "radio_go"
     },
     {
-     "text": {
-      "cs": "Proč zrovna já?",
-      "en": "Why me?"
-     },
-     "next": "why",
-     "set": [],
-     "when": []
-    }
-   ]
-  },
-  {
-   "id": "why",
-   "text": {
-    "cs": "Protože stojíš na nohou. Polovina lidí tady ne. Triáž – kdo může, jde.",
-    "en": "Because you're on your feet. Half the people here aren't. Triage – whoever can, goes."
-   },
-   "set": [],
-   "next": "bye",
-   "choices": []
-  },
-  {
-   "id": "bye",
-   "text": {
-    "cs": "A dávej pozor na Radu obnovy. Hlídkují v šedém a rádi se ptají, co kdo nese.",
-    "en": "And watch out for the Restoration Council. They patrol in grey and like to ask what people are carrying."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "reminder",
-   "text": {
-    "cs": "Lékárna U Přístavu, na nábřeží. Tunel máš za sebou, po schodech nahoru. Pospěš si.",
-    "en": "The Harbour Pharmacy, on the waterfront. The tunnel is behind you, up the stairs. Hurry."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "deliver",
-   "text": {
-    "cs": "Ty jsi to fakt donesl. Inzulin je ještě chladný… dobrá práce.",
-    "en": "You actually brought it. The insulin's still cold… good work."
-   },
-   "set": [
-    {
-     "op": "take",
-     "key": "medicine_box",
-     "value": "1"
+      "when": [
+        {
+          "type": "flag",
+          "key": "quest.ch1_m4_radio",
+          "op": "==",
+          "value": "active:power"
+        }
+      ],
+      "node": "radio_go"
     },
     {
-     "op": "take",
-     "key": "insulin",
-     "value": "1"
+      "when": [
+        {
+          "type": "item",
+          "key": "medicine_box",
+          "op": ">=",
+          "value": "1"
+        },
+        {
+          "type": "item",
+          "key": "insulin",
+          "op": ">=",
+          "value": "1"
+        },
+        {
+          "type": "flag",
+          "key": "ch1.meds_delivered",
+          "op": "unset"
+        }
+      ],
+      "node": "deliver"
     },
     {
-     "op": "set",
-     "key": "ch1.meds_delivered",
-     "value": "1"
-    }
-   ],
-   "next": "deliver2",
-   "choices": []
-  },
-  {
-   "id": "deliver2",
-   "text": {
-    "cs": "Počkej. Ten tablet u pasu ti bliká. Kurýrní, ne? Měl jsi ho u sebe, když tě vytáhli z metra.",
-    "en": "Wait. That tablet on your belt is blinking. A courier's, right? You had it on you when they pulled you out of the metro."
-   },
-   "set": [],
-   "next": "",
-   "choices": [
-    {
-     "text": {
-      "cs": "Podívám se na něj.",
-      "en": "Let me look at it."
-     },
-     "next": "tablet",
-     "set": [],
-     "when": []
+      "when": [
+        {
+          "type": "flag",
+          "key": "ch1.tablet_checked",
+          "op": "set"
+        }
+      ],
+      "node": "go_mara"
     },
     {
-     "text": {
-      "cs": "To je jen pracovní zařízení.",
-      "en": "It's just a work device."
-     },
-     "next": "tablet_push",
-     "set": [],
-     "when": []
-    }
-   ]
-  },
-  {
-   "id": "tablet_push",
-   "text": {
-    "cs": "Jen se podívej. Každý funkční čip je teď vzácnost.",
-    "en": "Just look. Every working chip is precious now."
-   },
-   "set": [],
-   "next": "tablet",
-   "choices": []
-  },
-  {
-   "id": "tablet",
-   "text": {
-    "cs": "NEDORUČENO – zakázka 17. 10. 2034, 22:40. Odesílatel: E. V. Příjemce: M. Velen, redakce Velmont Herald. Příloha: 1 šifrovaný soubor.",
-    "en": "UNDELIVERED – job 17 Oct 2034, 22:40. Sender: E. V. Recipient: M. Velen, Velmont Herald newsroom. Attachment: 1 encrypted file."
-   },
-   "set": [
-    {
-     "op": "set",
-     "key": "ch1.tablet_checked",
-     "value": "1"
+      "when": [
+        {
+          "type": "flag",
+          "key": "ch1.met_lena",
+          "op": "set"
+        }
+      ],
+      "node": "reminder"
     },
     {
-     "op": "give",
-     "key": "data_card",
-     "value": "1"
+      "when": [],
+      "node": "wake"
     }
-   ],
-   "next": "tablet2",
-   "choices": [],
-   "speaker": {
-    "cs": "Kurýrní tablet",
-    "en": "Courier tablet"
-   }
-  },
-  {
-   "id": "tablet2",
-   "text": {
-    "cs": "Velen… Mara Velen? Ta novinářka? Ptala se tu po někom s kurýrním tabletem. Šla k přístavu, k prostřednímu molu.",
-    "en": "Velen… Mara Velen? The journalist? She was asking around for someone with a courier tablet. She went to the harbour, the middle pier."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "go_mara",
-   "text": {
-    "cs": "Mara Velen čeká u prostředního mola. A rozmysli si, komu ta data dáš.",
-    "en": "Mara Velen is waiting by the middle pier. And think about who you give that data to."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "k1_mara",
-   "text": {
-    "cs": "Takže Mara. Doufám, že ví, co dělá. Pravda umí léčit i zabíjet.",
-    "en": "So, Mara. I hope she knows what she's doing. The truth can heal, and it can kill."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "k1_council",
-   "text": {
-    "cs": "Rada? Jonas Reed je slušný člověk. Ale Rada není Jonas.",
-    "en": "The Council? Jonas Reed is a decent man. But the Council isn't Jonas."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  },
-  {
-   "id": "k1_keep",
-   "text": {
-    "cs": "Nechal sis to. Rozumné… nebo zbabělé. Uvidíme.",
-    "en": "You kept it. Sensible… or cowardly. We'll see."
-   },
-   "set": [],
-   "next": "",
-   "choices": []
-  }
- ]
+  ],
+  "nodes": [
+    {
+      "id": "wake",
+      "text": {
+        "cs": "Klid. Nevstávej tak rychle. Jsi v úkrytu pod nemocnicí St. Aurel. Přinesli tě z metra – byl jsi dole tři dny.",
+        "en": "Easy. Don't get up so fast. You're in the shelter under St. Aurel hospital. They carried you out of the metro – you were down there three days."
+      },
+      "set": [],
+      "next": "wake2",
+      "choices": []
+    },
+    {
+      "id": "wake2",
+      "text": {
+        "cs": "Jsem Lena. Zdravotnice. A teď i správkyně tohohle sklepa.",
+        "en": "I'm Lena. A medic. And now the manager of this cellar, too."
+      },
+      "set": [],
+      "next": "",
+      "choices": [
+        {
+          "text": {
+            "cs": "Co se vlastně stalo?",
+            "en": "What actually happened?"
+          },
+          "next": "what",
+          "set": [],
+          "when": []
+        },
+        {
+          "text": {
+            "cs": "Jsem v pořádku. Co potřebuješ?",
+            "en": "I'm fine. What do you need?"
+          },
+          "next": "need",
+          "set": [],
+          "when": []
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "text": {
+        "cs": "Sedmnáctého v noci zhaslo celé město. Proud, telefony, auta – všechno najednou. Nikdo pořádně neví proč. A na obloze od té doby visí ten prstenec.",
+        "en": "On the night of the seventeenth the whole city went dark. Power, phones, cars – all at once. Nobody really knows why. And ever since, that ring has hung in the sky."
+      },
+      "set": [],
+      "next": "need",
+      "choices": []
+    },
+    {
+      "id": "need",
+      "text": {
+        "cs": "Potřebuju pomoct. Dochází nám inzulin a obvazy. Lékárna U Přístavu v Harbor Lane byla zavřená, ještě než to začalo – mohla by být netknutá.",
+        "en": "I need help. We're running out of insulin and bandages. The Harbour Pharmacy in Harbor Lane was closed before all this started – it might be untouched."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "doc.pharmacy_list",
+          "value": "1"
+        },
+        {
+          "op": "set",
+          "key": "ch1.met_lena",
+          "value": "1"
+        }
+      ],
+      "next": "need2",
+      "choices": []
+    },
+    {
+      "id": "need2",
+      "text": {
+        "cs": "Seznam máš v tabletu. Servisní tunel vede z úkrytu až k přístavu. Vezmi si vodu, venku nic neteče.",
+        "en": "The list is on your tablet. The service tunnel runs from the shelter all the way to the harbour. Take water – nothing runs out there."
+      },
+      "set": [],
+      "next": "",
+      "choices": [
+        {
+          "text": {
+            "cs": "Udělám to.",
+            "en": "I'll do it."
+          },
+          "next": "bye",
+          "set": [],
+          "when": []
+        },
+        {
+          "text": {
+            "cs": "Proč zrovna já?",
+            "en": "Why me?"
+          },
+          "next": "why",
+          "set": [],
+          "when": []
+        }
+      ]
+    },
+    {
+      "id": "why",
+      "text": {
+        "cs": "Protože stojíš na nohou. Polovina lidí tady ne. Triáž – kdo může, jde.",
+        "en": "Because you're on your feet. Half the people here aren't. Triage – whoever can, goes."
+      },
+      "set": [],
+      "next": "bye",
+      "choices": []
+    },
+    {
+      "id": "bye",
+      "text": {
+        "cs": "A dávej pozor na Radu obnovy. Hlídkují v šedém a rádi se ptají, co kdo nese.",
+        "en": "And watch out for the Restoration Council. They patrol in grey and like to ask what people are carrying."
+      },
+      "set": [],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "reminder",
+      "text": {
+        "cs": "Lékárna U Přístavu, na nábřeží. Tunel máš za sebou, po schodech nahoru. Pospěš si.",
+        "en": "The Harbour Pharmacy, on the waterfront. The tunnel is behind you, up the stairs. Hurry."
+      },
+      "set": [],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "deliver",
+      "text": {
+        "cs": "Ty jsi to fakt donesl. Inzulin je ještě chladný… dobrá práce.",
+        "en": "You actually brought it. The insulin's still cold… good work."
+      },
+      "set": [
+        {
+          "op": "take",
+          "key": "medicine_box",
+          "value": "1"
+        },
+        {
+          "op": "take",
+          "key": "insulin",
+          "value": "1"
+        },
+        {
+          "op": "set",
+          "key": "ch1.meds_delivered",
+          "value": "1"
+        }
+      ],
+      "next": "deliver2",
+      "choices": []
+    },
+    {
+      "id": "deliver2",
+      "text": {
+        "cs": "Počkej. Ten tablet u pasu ti bliká. Kurýrní, ne? Měl jsi ho u sebe, když tě vytáhli z metra.",
+        "en": "Wait. That tablet on your belt is blinking. A courier's, right? You had it on you when they pulled you out of the metro."
+      },
+      "set": [],
+      "next": "",
+      "choices": [
+        {
+          "text": {
+            "cs": "Podívám se na něj.",
+            "en": "Let me look at it."
+          },
+          "next": "tablet",
+          "set": [],
+          "when": []
+        },
+        {
+          "text": {
+            "cs": "To je jen pracovní zařízení.",
+            "en": "It's just a work device."
+          },
+          "next": "tablet_push",
+          "set": [],
+          "when": []
+        }
+      ]
+    },
+    {
+      "id": "tablet_push",
+      "text": {
+        "cs": "Jen se podívej. Každý funkční čip je teď vzácnost.",
+        "en": "Just look. Every working chip is precious now."
+      },
+      "set": [],
+      "next": "tablet",
+      "choices": []
+    },
+    {
+      "id": "tablet",
+      "text": {
+        "cs": "NEDORUČENO – zakázka 17. 10. 2034, 22:40. Odesílatel: E. V. Příjemce: M. Velen, redakce Velmont Herald. Příloha: 1 šifrovaný soubor.",
+        "en": "UNDELIVERED – job 17 Oct 2034, 22:40. Sender: E. V. Recipient: M. Velen, Velmont Herald newsroom. Attachment: 1 encrypted file."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "ch1.tablet_checked",
+          "value": "1"
+        },
+        {
+          "op": "give",
+          "key": "data_card",
+          "value": "1"
+        }
+      ],
+      "next": "tablet2",
+      "choices": [],
+      "speaker": {
+        "cs": "Kurýrní tablet",
+        "en": "Courier tablet"
+      }
+    },
+    {
+      "id": "tablet2",
+      "text": {
+        "cs": "Velen… Mara Velen? Ta novinářka? Ptala se tu po někom s kurýrním tabletem. Šla k přístavu, k prostřednímu molu.",
+        "en": "Velen… Mara Velen? The journalist? She was asking around for someone with a courier tablet. She went to the harbour, the middle pier."
+      },
+      "set": [],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "go_mara",
+      "text": {
+        "cs": "Mara Velen čeká u prostředního mola. A rozmysli si, komu ta data dáš.",
+        "en": "Mara Velen is waiting by the middle pier. And think about who you give that data to."
+      },
+      "set": [],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "k1_mara",
+      "text": {
+        "cs": "Takže Mara. Doufám, že ví, co dělá. Pravda umí léčit i zabíjet.",
+        "en": "So, Mara. I hope she knows what she's doing. The truth can heal, and it can kill."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "ch1.k1_reacted",
+          "value": "1"
+        }
+      ],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "k1_council",
+      "text": {
+        "cs": "Rada? Jonas Reed je slušný člověk. Ale Rada není Jonas.",
+        "en": "The Council? Jonas Reed is a decent man. But the Council isn't Jonas."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "ch1.k1_reacted",
+          "value": "1"
+        }
+      ],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "k1_keep",
+      "text": {
+        "cs": "Nechal sis to. Rozumné… nebo zbabělé. Uvidíme.",
+        "en": "You kept it. Sensible… or cowardly. We'll see."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "ch1.k1_reacted",
+          "value": "1"
+        }
+      ],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "radio_go",
+      "text": {
+        "cs": "Drátový rozhlas vede po celé čtvrti. Když ho rozjedeš, nemocnice může lidem říct, kde je voda a lékař. Rozvaděč je vedle lékárny.",
+        "en": "The wired PA runs through the whole district. Get it working and the hospital can tell people where to find water and a doctor. The cabinet is next to the pharmacy."
+      },
+      "set": [],
+      "next": "radio_go2",
+      "choices": []
+    },
+    {
+      "id": "radio_go2",
+      "text": {
+        "cs": "Ty staré pojistky vyskakují. Sám je neudržíš – vezmi někoho s sebou, nebo je něčím zaklínuj.",
+        "en": "Those old fuses keep popping. You can't hold them alone – bring someone, or wedge them with something."
+      },
+      "set": [],
+      "next": "",
+      "choices": []
+    },
+    {
+      "id": "radio_done",
+      "text": {
+        "cs": "Slyšela jsem to až sem dolů. Poprvé za tři dny lidi vědí, kam jít.",
+        "en": "I heard it all the way down here. For the first time in three days people know where to go."
+      },
+      "set": [
+        {
+          "op": "set",
+          "key": "ch1.m4_reported",
+          "value": "1"
+        }
+      ],
+      "next": "",
+      "choices": []
+    }
+  ]
 }

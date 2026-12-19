@@ -80,6 +80,7 @@ namespace Eclipse.UI
         void OnDisable()
         {
             if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
+            TeardownVote();
             ReleaseModal();
         }
 
@@ -103,11 +104,13 @@ namespace Eclipse.UI
             _director = director; _player = player; _interactor = interactor;
             _inventory = inventory; _needs = needs; _save = save;
             _bound = true;
+            InitVote();
             if (_director != null)
             {
                 _director.Notify += Post;
                 _director.QuestsChanged += OnQuestsChanged;
                 _director.DialogueStarted += ShowDialogue;
+                _director.DialogueStarted += WatchDialogueForVote;
                 _director.Flags.Changed += OnFlagChanged;
             }
             if (_interactor != null) _interactor.Message += Post;
@@ -118,6 +121,7 @@ namespace Eclipse.UI
 
         void Unbind()
         {
+            TeardownVote();
             if (!_bound) return;
             _bound = false;
             if (_director != null)
@@ -125,6 +129,7 @@ namespace Eclipse.UI
                 _director.Notify -= Post;
                 _director.QuestsChanged -= OnQuestsChanged;
                 _director.DialogueStarted -= ShowDialogue;
+                _director.DialogueStarted -= WatchDialogueForVote;
                 _director.Flags.Changed -= OnFlagChanged;
             }
             if (_interactor != null) _interactor.Message -= Post;
@@ -185,6 +190,7 @@ namespace Eclipse.UI
                 if (_interactor != null && !IsModalOpen) _interactor.enabled = true;
             }
 
+            UpdateVote(kb);
             PollPrompt();
             UpdateToasts();
 

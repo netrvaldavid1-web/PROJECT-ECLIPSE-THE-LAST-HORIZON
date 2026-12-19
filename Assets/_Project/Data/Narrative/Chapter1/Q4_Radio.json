@@ -1,0 +1,70 @@
+{
+  "id": "ch1_m4_radio",
+  "kind": "main",
+  "title": {
+    "cs": "Rozhlas",
+    "en": "The Wire"
+  },
+  "startWhen": [
+    {
+      "type": "flag",
+      "key": "quest.ch1_m3_tablet",
+      "op": "==",
+      "value": "done"
+    }
+  ],
+  "steps": [
+    {
+      "id": "cabinet",
+      "objective": {
+        "cs": "Nemocnice St. Aurel potřebuje svolat lidi. Najdi rozvaděč drátového rozhlasu vedle lékárny.",
+        "en": "St. Aurel needs to call people in. Find the wired PA cabinet next to the pharmacy."
+      },
+      "completeWhen": [
+        {
+          "type": "flag",
+          "key": "ch1.m4_at_cabinet",
+          "op": "set"
+        }
+      ],
+      "onComplete": []
+    },
+    {
+      "id": "power",
+      "objective": {
+        "cs": "Zajisti obě pojistky a zapni hlavní vypínač. Ve skupině je musí někdo držet; klíny z bedny s nářadím vystačí jen pro menší skupinu.",
+        "en": "Secure both fuses and throw the main switch. In a group someone has to hold them; the wedges in the toolbox only cover a small group."
+      },
+      "completeWhen": [
+        {
+          "type": "flag",
+          "key": "ch1.radio_on",
+          "op": "set"
+        }
+      ],
+      "onComplete": []
+    },
+    {
+      "id": "report",
+      "objective": {
+        "cs": "Rozhlas běží. Vrať se za Lenou do krytu.",
+        "en": "The PA is live. Go back to Lena in the shelter."
+      },
+      "completeWhen": [
+        {
+          "type": "flag",
+          "key": "ch1.m4_reported",
+          "op": "set"
+        }
+      ],
+      "onComplete": []
+    }
+  ],
+  "onComplete": [
+    {
+      "op": "set",
+      "key": "ch1.m4_done",
+      "value": "1"
+    }
+  ]
+}
