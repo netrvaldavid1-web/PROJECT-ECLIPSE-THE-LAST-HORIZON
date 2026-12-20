@@ -124,5 +124,23 @@ namespace Eclipse.Tests.EditorTools
                 AssetDatabase.DeleteAsset(folder);
             }
         }
+
+        [Test]
+        public void StripSources_RemovesSourceRenderers_KeepsCollidersAndInteractive()
+        {
+            // kostka bez kolize zmizí celá, kostka s kolizí si nechá jen Transform + Collider
+            Object.DestroyImmediate(_root.transform.Find("Cube0").GetComponent<BoxCollider>());
+            var report = BlockoutMeshCombiner.Combine(_root.transform, 64f, null, stripSources: true);
+
+            Assert.AreEqual(40, report.renderersDisabled, report.ToString());
+            Assert.IsNull(_root.transform.Find("Cube0"), "prázdný zdroj má zmizet");
+            var cube1 = _root.transform.Find("Cube1");
+            Assert.IsNotNull(cube1);
+            Assert.IsNull(cube1.GetComponent<MeshRenderer>());
+            Assert.IsNull(cube1.GetComponent<MeshFilter>());
+            Assert.IsNotNull(cube1.GetComponent<BoxCollider>());
+            Assert.IsTrue(_interactive.GetComponent<MeshRenderer>().enabled);
+            Assert.AreEqual(40 * 24, CountVerts(_root.transform.Find("CombinedGeometry")));
+        }
     }
 }

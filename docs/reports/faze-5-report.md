@@ -119,9 +119,19 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 - Budovy s ustupujícím patrem techniku na střeše nedostávají (zasahovala by do patra).
 - Harbor Lane byl přestavěn (212 budov místo 207 – detaily posunuly náhodnou řadu); kapitola 1 dál prochází testy.
 - Testy: EditMode 134/134, PlayMode 12/12, NGO audit 0, konzole 0 chyb.
-- **Riziko:** scény jsou zhruba dvakrát větší (Harbor Lane 26 MB, Cell_0_1 31 MB), protože pomocné meshe detailů zůstávají ve scéně jako vypnuté zdroje sloučených meshů. Řešení: slučovač bude po sloučení odstraňovat zdrojové meshe, které nejsou assety.
+- ~~Riziko: scény zhruba dvakrát větší~~ – vyřešeno ve fázi 5e.
 
 ![Detaily ulice v Old Quarter](img/faze5_09_detaily_ulice.png)
 ![Střechy s technikou](img/faze5_10_detaily_strechy.png)
 
 *Kód napsal GPT 6.3 Astra přes OmniRoute; revize, zapojení a ověření Claude.*
+
+---
+
+## Fáze 5e – menší scény, výbava ulic i v Harbor Lane
+
+- **Opraveno:** slučovač meshů má volbu `stripSources` – po sloučení odstraní zdrojové renderery (a prázdné objekty), kolize a interaktivní objekty nechá. Buildery ji používají. Velikost scén: Harbor Lane 26 MB → 4,6 MB (i s novou výbavou), Cell_0_1 31 MB → 3,1 MB. Nový test `StripSources_RemovesSourceRenderers_KeepsCollidersAndInteractive`.
+- **Implementovaná:** Harbor Lane používá stejnou výbavu ulic jako buňky (místo starých krabicových aut a košů). Oblast kapitoly 1 (nábřeží, dílna, roh, vstup do krytu: x −60 až 20, z −88 až −50) a místa lamp zůstávají volné, aby výbava neblokovala NPC ani úkoly. NavMesh Harbor Lane se peče až po výbavě, auta jsou v něm jako překážky.
+- Testy: EditMode 135/135, PlayMode 12/12, NGO audit 0, konzole 0 chyb.
+
+![Harbor Lane s novou výbavou](img/faze5_11_harbor_ulice.png)

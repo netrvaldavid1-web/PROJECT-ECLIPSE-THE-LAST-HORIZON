@@ -75,7 +75,7 @@ namespace Eclipse.EditorTools
                 string meshFolder = $"Assets/_Project/Scenes/World/Cells/CombinedMeshes/{sceneName}";
                 AssetDatabase.DeleteAsset(meshFolder); // staré sloučené meshe z předchozí stavby
                 Directory.CreateDirectory(meshFolder);
-                var report = BlockoutMeshCombiner.Combine(_root, 64f, meshFolder);
+                var report = BlockoutMeshCombiner.Combine(_root, 64f, meshFolder, stripSources: true);
 
                 string sceneFolder = "Assets/_Project/Scenes/World/Cells";
                 Directory.CreateDirectory(sceneFolder);

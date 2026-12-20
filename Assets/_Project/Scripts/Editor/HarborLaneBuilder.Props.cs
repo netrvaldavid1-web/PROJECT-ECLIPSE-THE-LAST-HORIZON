@@ -213,12 +213,12 @@ namespace Eclipse.EditorTools
 
         static int DressStreets(Transform parent, float xMin, float xMax, float zMin, float zMax,
             float[] nsStreetsX, float nsWidth, float nsWalk, float[] ewStreetsZ,
-            float ewWidth, float ewWalk, string district)
+            float ewWidth, float ewWalk, string district, List<Rect> keepClear = null)
         {
             var cars = PrGroup("Cars", parent, Vector3.zero);
             var furniture = PrGroup("Furniture", parent, Vector3.zero);
             var litter = PrGroup("Litter", parent, Vector3.zero);
-            var occupied = new List<Rect>();
+            var occupied = keepClear != null ? new List<Rect>(keepClear) : new List<Rect>(); // místa, kam nic nedávat
             int total = 0;
             bool old = district == "OldQuarter", campus = district == "Campus";
             bool meridian = district == "Meridian", harbor = district == "Harbor";

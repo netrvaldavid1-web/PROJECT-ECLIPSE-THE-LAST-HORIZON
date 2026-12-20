@@ -51,7 +51,7 @@ namespace Eclipse.EditorTools
             var world = BuildWorldSystems();
             AssetDatabase.DeleteAsset(CombinedMeshDir); // staré meshe z předchozí stavby
             System.IO.Directory.CreateDirectory(CombinedMeshDir);
-            var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir);
+            var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir, stripSources: true);
             var player = BuildPlayer(PlayerStart, 90f);
             var director = BuildChapter1(player, world);
             BakeNavMesh();
@@ -352,58 +352,18 @@ namespace Eclipse.EditorTools
         {
             var p = new GameObject("StreetProps").transform; p.SetParent(_root);
             var pole = Mat("LampPole", new Color(0.12f, 0.13f, 0.13f), 0.4f, null, 0.6f);
-            var carMats = new[]
-            {
-                Mat("Car_Grey", new Color(0.35f, 0.36f, 0.37f), 0.6f, null, 0.5f),
-                Mat("Car_Navy", new Color(0.1f, 0.14f, 0.24f), 0.6f, null, 0.5f),
-                Mat("Car_White", new Color(0.78f, 0.78f, 0.76f), 0.6f, null, 0.5f),
-                Mat("Car_Red", new Color(0.45f, 0.1f, 0.09f), 0.6f, null, 0.5f),
-            };
-            var glass = Mat("CarGlass", new Color(0.08f, 0.1f, 0.12f), 0.9f);
-            var bin = Mat("Bin", new Color(0.18f, 0.28f, 0.2f), 0.3f);
-            var trash = Mat("TrashBag", new Color(0.05f, 0.05f, 0.05f), 0.5f);
+            // výbava ulic (opuštěná auta, mobiliář, odpadky); místo kapitoly 1 (nábřeží, dílna, roh, kryt) zůstává volné
+            var keepClear = new List<Rect> { new Rect(-60f, -88f, 80f, 38f) };
 
             // Pouliční lampy – v blackoutu nesvítí (Story Bible: síť je mimo provoz)
             foreach (float z in StreetsZ)
                 for (float x = MinX + 8f; x < MaxX; x += 22f)
                 {
                     Box("StreetLamp", new Vector3(x, 3f, z - StreetW / 2 - 0.6f), new Vector3(0.18f, 6f, 0.18f), pole, p);
+                    keepClear.Add(new Rect(x - 0.6f, z - StreetW / 2 - 1.2f, 1.2f, 1.2f));
                     Box("StreetLampArm", new Vector3(x, 5.9f, z - StreetW / 2 + 0.4f), new Vector3(0.12f, 0.12f, 2f), pole, p, false);
                 }
-            for (int i = 0; i < 46; i++)
-            {
-                bool alongX = _rng.NextDouble() < 0.6;
-                Vector3 pos;
-                if (alongX)
-                {
-                    float z = StreetsZ[RI(0, StreetsZ.Length - 1)] + (RI(0, 1) == 0 ? -3.4f : 3.4f);
-                    pos = new Vector3(R(MinX + 5, MaxX - 5), 0, z);
-                }
-                else
-                {
-                    float x = StreetsX[RI(0, StreetsX.Length - 1)] + (RI(0, 1) == 0 ? -3.4f : 3.4f);
-                    pos = new Vector3(x, 0, R(-60f, MaxZ - 5));
-                }
-                bool skip = false;
-                foreach (float sx in StreetsX) if (alongX && Mathf.Abs(pos.x - sx) < 9f) skip = true;
-                foreach (float sz in StreetsZ) if (!alongX && Mathf.Abs(pos.z - sz) < 9f) skip = true;
-                if (alongX && Mathf.Abs(pos.x + 10f) < 8f && pos.z < -60f) skip = true; // start hráče
-                if (skip) continue;
-                var car = new GameObject("Car").transform; car.SetParent(p);
-                car.SetPositionAndRotation(pos, Quaternion.Euler(0, (alongX ? 90f : 0f) + R(-6f, 6f), 0));
-                var m = carMats[RI(0, carMats.Length - 1)];
-                var body = Box("Body", Vector3.zero, new Vector3(1.8f, 0.8f, 4.4f), m, car);
-                body.transform.localPosition = new Vector3(0, 0.6f, 0); body.transform.localRotation = Quaternion.identity;
-                var cab = Box("Cabin", Vector3.zero, new Vector3(1.6f, 0.6f, 2.3f), glass, car);
-                cab.transform.localPosition = new Vector3(0, 1.3f, -0.2f); cab.transform.localRotation = Quaternion.identity;
-            }
-            for (int i = 0; i < 60; i++)
-            {
-                float z = StreetsZ[RI(0, StreetsZ.Length - 1)] + (RI(0, 1) == 0 ? -1 : 1) * (StreetW / 2 + Walk - 0.6f);
-                var b = Box("Bin", new Vector3(R(MinX + 4, MaxX - 4), 0.65f, z), new Vector3(0.7f, 1.1f, 0.7f), bin, p);
-                if (_rng.NextDouble() < 0.6)
-                    Box("TrashBag", b.transform.position + new Vector3(R(-1f, 1f), -0.35f, R(-0.4f, 0.4f)), new Vector3(0.6f, 0.5f, 0.5f), trash, p, false);
-            }
+            DressStreets(p, MinX, MaxX, MinZ, MaxZ, StreetsX, StreetW, Walk, StreetsZ, StreetW, Walk, "Harbor", keepClear);
         }
 
         static int BuildInteractables()

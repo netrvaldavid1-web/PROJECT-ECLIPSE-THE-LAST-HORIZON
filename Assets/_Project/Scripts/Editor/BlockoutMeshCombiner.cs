@@ -38,7 +38,9 @@ namespace Eclipse.EditorTools
             public long vertices;
         }
 
-        public static CombineReport Combine(Transform root, float cellSize = 64f, string meshAssetFolder = null)
+        /// <param name="stripSources">True: zdrojové renderery po sloučení odstraní (MeshRenderer + MeshFilter,
+        /// prázdné objekty bez potomků celé). Zmenší scénu, ale sloučení pak nejde zopakovat nad stejným rootem.</param>
+        public static CombineReport Combine(Transform root, float cellSize = 64f, string meshAssetFolder = null, bool stripSources = false)
         {
             var report = new CombineReport();
             if (root == null) return report;
@@ -175,10 +177,30 @@ namespace Eclipse.EditorTools
             GameObjectUtility.SetStaticEditorFlags(combinedRoot, StaticEditorFlags.BatchingStatic);
 
             foreach (var r in disabledSet) r.enabled = false;
+            if (stripSources) StripSources(disabledSet);
 
             if (saveAssets) AssetDatabase.SaveAssets();
             if (root.gameObject.scene.IsValid()) EditorSceneManager.MarkSceneDirty(root.gameObject.scene);
             return report;
+        }
+
+        /// <summary>Odstraní vypnuté zdroje: renderer a filter (meshe mimo assety by jinak zůstaly uložené ve scéně),
+        /// a objekt samotný, když mu pak zbyl jen Transform a nemá potomky. Kolize zůstávají.</summary>
+        static void StripSources(IEnumerable<MeshRenderer> sources)
+        {
+            var candidates = new List<GameObject>();
+            foreach (var r in sources)
+            {
+                if (r == null) continue;
+                var go = r.gameObject;
+                var filter = go.GetComponent<MeshFilter>();
+                Object.DestroyImmediate(r);
+                if (filter != null) Object.DestroyImmediate(filter);
+                candidates.Add(go);
+            }
+            foreach (var go in candidates)
+                if (go != null && go.transform.childCount == 0 && go.GetComponents<Component>().Length == 1)
+                    Object.DestroyImmediate(go);
         }
 
         static bool IsExcludedByName(Component c) => c.gameObject.name.StartsWith("Leaf");
