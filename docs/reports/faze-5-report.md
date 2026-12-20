@@ -135,3 +135,22 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 - Testy: EditMode 135/135, PlayMode 12/12, NGO audit 0, konzole 0 chyb.
 
 ![Harbor Lane s novou výbavou](img/faze5_11_harbor_ulice.png)
+
+---
+
+## Fáze 5f – bohatší textury fasád (grafika)
+
+- **Implementovaná (procedurální textury, ne finální art):** `HarborLaneBuilder.Textures.cs` vytváří bezešvé textury 256 px a k nim normal mapy pro 5 typů oken (obyčejné, s obloukem, s okenicemi, skladové s mřížkou, moderní prosklení) a 4 typy zdi:
+  - **cihla:** vazba na přesah, každá cihla má trochu jiný odstín, spáry jsou zapuštěné, nad skladovým oknem je segmentový cihlový záklenek;
+  - **kámen:** kvádry s otlučenými hranami, kolem oblouku klenáky a svorník;
+  - **omítka:** skvrny a vlasové praskliny;
+  - **obklad:** velké panely s tmavými spárami.
+  Ke všem patří stopy deště pod parapety a tmavší pruh u patra. Okna jsou tmavá s odrazem oblohy a náznakem záclony, uvnitř se nesvítí (blackout).
+- Výběr zdi: sklady a cihlové barvy dostanou cihlu, moderní budovy obklad, Old Quarter kámen (vápenec, pískovec, šedý kámen), ostatní budovy omítku. Tón dává dál barva materiálu.
+- Celkem 44 souborů textur (22 albedo a 22 normal map), dohromady 1,9 MB. Textury nepoužívají náhodnou řadu builderu, takže se rozložení města nezměnilo.
+- Testy: EditMode 135/135, PlayMode 12/12, konzole 0 chyb.
+
+![Kamenné fasády Old Quarter](img/faze5_12_textury_kamen.png)
+![Cihlové fasády Harbor Lane](img/faze5_13_textury_cihla.png)
+
+*Kód napsal GPT 6.3 Astra přes OmniRoute; revize, zapojení a ověření Claude.*

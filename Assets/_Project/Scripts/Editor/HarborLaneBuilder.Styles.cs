@@ -119,7 +119,6 @@ namespace Eclipse.EditorTools
                 style == BuildingStyle.Modern ? "Modern" :
                 style == BuildingStyle.Townhouse ? (RI(0, 1) == 0 ? "Arched" : "Shutters") :
                 (RI(0, 1) == 0 ? "Window" : "Shutters");
-            Texture2D texture = texStyle == "Window" ? FacadeTexture() : FacadeTextureStyle(texStyle);
 
             string[] names = { "Brick", "Ochre", "Cream", "Rose", "Sand", "Grey", "White", "Blue", "Sage", "Brown" };
             Color[] colors = {
@@ -139,9 +138,21 @@ namespace Eclipse.EditorTools
                 string[] stoneNames = { "Limestone", "Sandstone", "GreyStone", "PaleOchre", "Plaster" };
                 Color[] stone = { new Color(.78f,.75f,.67f), new Color(.71f,.6f,.45f), new Color(.55f,.55f,.52f), new Color(.8f,.68f,.48f), new Color(.86f,.83f,.77f) };
                 int si = RI(0, stoneNames.Length - 1);
+                string kind = si <= 2 ? "Stone" : "Render";
+                Texture2D texture = RichFacadeTexture(texStyle, kind, out Texture2D normal);
                 wall = Mat($"Facade_OQ_{styleName}_{texStyle}_{stoneNames[si]}", stone[si], .15f, texture);
+                ApplyNormalMap(wall, normal);
             }
-            else wall = Mat($"Facade_{styleName}_{texStyle}_{names[ci]}", colors[ci], smooth, texture);
+            else
+            {
+                // cihla u skladů a cihlových barev, obklad u moderních, jinak omítka
+                string kind = style == BuildingStyle.Modern ? "Panel"
+                    : style == BuildingStyle.Warehouse || names[ci] == "Brick" || names[ci] == "Brown" || names[ci] == "Rose" ? "Brick"
+                    : "Render";
+                Texture2D texture = RichFacadeTexture(texStyle, kind, out Texture2D normal);
+                wall = Mat($"Facade_{styleName}_{texStyle}_{names[ci]}", colors[ci], smooth, texture);
+                ApplyNormalMap(wall, normal);
+            }
             Material roofMat = style == BuildingStyle.Warehouse ? Mat("Roof_Warehouse", new Color(.19f, .16f, .15f))
                 : RI(0, 2) == 0 ? Mat("Roof_Terracotta", new Color(.52f, .27f, .19f)) : Mat("Roof_Slate", new Color(.24f, .25f, .27f));
             float bay = R(3f, 4.4f);
