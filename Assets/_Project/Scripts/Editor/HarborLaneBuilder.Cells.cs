@@ -79,11 +79,12 @@ namespace Eclipse.EditorTools
 
                 string sceneFolder = "Assets/_Project/Scenes/World/Cells";
                 Directory.CreateDirectory(sceneFolder);
+                int navLinks = BuildCellNavigation(_root, coord, sceneName);
                 string scenePath = $"{sceneFolder}/{sceneName}.unity";
                 EditorSceneManager.SaveScene(newScene, scenePath);
                 AppendBuildScene(scenePath);
 
-                return $"{sceneName}: {buildingCount} buildings; {report}";
+                return $"{sceneName}: {buildingCount} buildings, {navLinks} nav links; {report}";
             }
             finally
             {

@@ -178,3 +178,20 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 ![Harbor Lane: asfalt a chodník](img/faze5_16_harbor_asfalt.png)
 
 *Textury napsal GPT 6.3 Astra přes OmniRoute; světové UV, zapojení a ověření Claude.*
+
+---
+
+## Fáze 5h – navigace v buňkách světa
+
+- **Implementovaná a otestovaná:** každá buňka města má vlastní NavMesh (`NavMesh_Cell_X_Z.asset`), upečený jen z kolizí své scény. Při streamování se načítá a uvolňuje spolu s buňkou.
+- **Propojení hranic:** builder projde hranice buňky po 2 m. Na pochozích místech (ulice, chodníky, dvory) přidá obousměrné `NavMeshLink`. Každou hranici mezi buňkami propojuje jen jedna strana, aby se linky nezdvojily. Přidává i šev k hlavní scéně Harbor Lane (z = 150). Celkem je 38 linků.
+- **Ověřeno** (všech 8 buněk + Harbor Lane, výpočet cesty `NavMesh.CalculatePath`), všechny cesty jsou kompletní:
+  - Harbor Lane → Cell_-1_0 (80 m);
+  - Cell_-1_0 → Cell_-1_1 (100 m);
+  - přes hranici x = 0 v Old Quarter (71 m);
+  - Old Quarter → Meridian Heights (206 m);
+  - Old Quarter → kampus (121 m);
+  - Harbor Lane → kampus (297 m).
+  Bez linků je cesta přes hranici neúplná. Linky tedy skutečně dělají spojení.
+- Nové testy `CellNavigationTests` (2). Testy: EditMode 138/138, PlayMode 12/12, konzole 0 chyb.
+- **Zbývá:** NPC zatím v buňkách nejsou (jen 3 v Harbor Lane). Agent, který stojí na hranici, když se sousední buňka uvolní, zatím nemá ošetřené chování. Řeší se to až s NPC v buňkách.

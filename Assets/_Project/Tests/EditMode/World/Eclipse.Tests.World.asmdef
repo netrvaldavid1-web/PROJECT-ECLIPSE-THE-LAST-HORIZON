@@ -5,7 +5,8 @@
     "Eclipse.Core",
     "Eclipse.World",
     "UnityEngine.TestRunner",
-    "UnityEditor.TestRunner"
+    "UnityEditor.TestRunner",
+    "Unity.AI.Navigation"
   ],
   "includePlatforms": [
     "Editor"
