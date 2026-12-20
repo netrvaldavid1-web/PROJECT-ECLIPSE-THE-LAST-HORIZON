@@ -51,7 +51,7 @@ namespace Eclipse.EditorTools
             var world = BuildWorldSystems();
             AssetDatabase.DeleteAsset(CombinedMeshDir); // staré meshe z předchozí stavby
             System.IO.Directory.CreateDirectory(CombinedMeshDir);
-            var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir, stripSources: true);
+            var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir, stripSources: true, worldUvTile: SurfaceTile);
             var player = BuildPlayer(PlayerStart, 90f);
             var director = BuildChapter1(player, world);
             BakeNavMesh();
@@ -84,13 +84,28 @@ namespace Eclipse.EditorTools
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
             if (tex != null) m.SetTexture("_BaseMap", tex);
+            else
+            {
+                // povrchy ulic a střech: procedurální textura + normal mapa, UV ve světových metrech (viz SurfaceTile)
+                var surface = SurfaceTexture(name, out var surfaceNormal, out _);
+                if (surface != null) { m.SetTexture("_BaseMap", surface); ApplyNormalMap(m, surfaceNormal); }
+            }
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             Mats[name] = m;
             return m;
         }
 
-        /// <summary>Textura jednoho „pole“ fasády: zeď s oknem (1 patro × 1 okenní osa).</summary>
+/// <summary>Velikost dlaždice povrchové textury v metrech (0 = materiál není povrch, UV se nemění).</summary>
+        static float SurfaceTile(Material m)
+        {
+            if (m == null) return 0f;
+            string kind = m.name.StartsWith("M_") ? m.name.Substring(2) : m.name;
+            SurfaceTexture(kind, out _, out float tile);
+            return tile;
+        }
+
+                /// <summary>Textura jednoho „pole“ fasády: zeď s oknem (1 patro × 1 okenní osa).</summary>
         static Texture2D FacadeTexture()
         {
             string path = $"{TexDir}/T_Facade_Window_BC.png";

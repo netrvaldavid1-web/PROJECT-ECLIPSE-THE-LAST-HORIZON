@@ -142,5 +142,31 @@ namespace Eclipse.Tests.EditorTools
             Assert.IsTrue(_interactive.GetComponent<MeshRenderer>().enabled);
             Assert.AreEqual(40 * 24, CountVerts(_root.transform.Find("CombinedGeometry")));
         }
+
+        [Test]
+        public void WorldUVs_FollowMetres_OnFloorAndSlope()
+        {
+            // vodorovná deska 4 × 4 m při dlaždici 2 m -> UV rozsah 2
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            floor.transform.localScale = new Vector3(4f, 0.1f, 4f);
+            var mesh = Object.Instantiate(floor.GetComponent<MeshFilter>().sharedMesh);
+            var verts = mesh.vertices;
+            for (int i = 0; i < verts.Length; i++) verts[i] = Vector3.Scale(verts[i], floor.transform.localScale);
+            mesh.vertices = verts;
+            BlockoutMeshCombiner.ApplyWorldUVs(mesh, Vector3.zero, 2f);
+            float minU = float.MaxValue, maxU = float.MinValue;
+            var uv = mesh.uv; var n = mesh.normals;
+            for (int i = 0; i < uv.Length; i++)
+                if (n[i].y > 0.97f) { minU = Mathf.Min(minU, uv[i].x); maxU = Mathf.Max(maxU, uv[i].x); }
+            Assert.AreEqual(2f, maxU - minU, 1e-4f);
+
+            // na šikmé ploše roste v směrem do kopce
+            var slope = new Mesh { vertices = new[] { new Vector3(0, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 1, 1) },
+                                   normals = Enumerable.Repeat(new Vector3(0, 1, -1).normalized, 3).ToArray() };
+            BlockoutMeshCombiner.ApplyWorldUVs(slope, Vector3.zero, 1f);
+            Assert.Greater(slope.uv[2].y, slope.uv[0].y);
+            Assert.AreEqual(slope.uv[0].y, slope.uv[1].y, 1e-4f);
+            Object.DestroyImmediate(floor); Object.DestroyImmediate(mesh); Object.DestroyImmediate(slope);
+        }
     }
 }

@@ -154,3 +154,27 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 ![Cihlové fasády Harbor Lane](img/faze5_13_textury_cihla.png)
 
 *Kód napsal GPT 6.3 Astra přes OmniRoute; revize, zapojení a ověření Claude.*
+
+---
+
+## Fáze 5g – textury ulic a střech (grafika)
+
+- **Implementovaná (procedurální textury, ne finální art):** `HarborLaneBuilder.Surfaces.cs` vytváří 10 bezešvých povrchů v rozlišení 512 px, každý s normal mapou:
+  - **asfalt:** praskliny, záplaty, výmoly a olejové skvrny;
+  - **chodník:** betonové desky 60 cm;
+  - **kamenná dlažba;**
+  - **kočičí hlavy;**
+  - **dvůr:** štěrk a mech;
+  - **nábřeží:** betonové desky s rezavými stékanci a výkvěty soli;
+  - **střechy:** břidlice, pálené tašky, plech (u skladů, s rzí) a lepenka (ploché střechy).
+  Vzhled odpovídá stavu rok po blackoutu, kdy nikdo nic neudržuje.
+- Materiály ulic a střech dostanou texturu automaticky podle jména (`Mat()`).
+- **Nově:** slučovač meshů přepočítá UV podle světových metrů (`BlockoutMeshCombiner.ApplyWorldUVs`). Textura se tak nenatahuje přes různě velké bloky. Na šikmých střechách běží řady tašek vodorovně podél okapu. Nový test `WorldUVs_FollowMetres_OnFloorAndSlope`.
+- Všechny textury Blockout mají dohromady 9,2 MB, velikost scén se nezměnila (Harbor Lane 4,6 MB).
+- Testy: EditMode 136/136, PlayMode 12/12, konzole 0 chyb.
+
+![Ulice Old Quarter: kočičí hlavy, dlažba, obrubníky](img/faze5_14_ulice_dlazba.png)
+![Střechy: břidlice, tašky, lepenka](img/faze5_15_strechy_textury.png)
+![Harbor Lane: asfalt a chodník](img/faze5_16_harbor_asfalt.png)
+
+*Textury napsal GPT 6.3 Astra přes OmniRoute; světové UV, zapojení a ověření Claude.*

@@ -40,7 +40,8 @@ namespace Eclipse.EditorTools
 
         /// <param name="stripSources">True: zdrojové renderery po sloučení odstraní (MeshRenderer + MeshFilter,
         /// prázdné objekty bez potomků celé). Zmenší scénu, ale sloučení pak nejde zopakovat nad stejným rootem.</param>
-        public static CombineReport Combine(Transform root, float cellSize = 64f, string meshAssetFolder = null, bool stripSources = false)
+        public static CombineReport Combine(Transform root, float cellSize = 64f, string meshAssetFolder = null, bool stripSources = false,
+            System.Func<Material, float> worldUvTile = null)
         {
             var report = new CombineReport();
             if (root == null) return report;
@@ -145,6 +146,8 @@ namespace Eclipse.EditorTools
                 var mesh = new Mesh { name = name };
                 if (g.vertices > 65535) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.CombineMeshes(arr, true, true);
+                float tile = worldUvTile != null ? worldUvTile(g.material) : 0f;
+                if (tile > 0f) ApplyWorldUVs(mesh, origin, tile);
                 mesh.RecalculateBounds();
 
                 if (saveAssets)
@@ -201,6 +204,28 @@ namespace Eclipse.EditorTools
             foreach (var go in candidates)
                 if (go != null && go.transform.childCount == 0 && go.GetComponents<Component>().Length == 1)
                     Object.DestroyImmediate(go);
+        }
+
+/// <summary>Přepočítá UV0 podle světových metrů (1 dlaždice = tile m), aby textura nebyla roztažená
+        /// přes různě velké kvádry. Vodorovné plochy: (x, z). Ostatní: u vodorovně podél plochy, v nahoru po ploše
+        /// (u střech po spádu), takže řady tašek a břidlic jsou vodorovné.</summary>
+        public static void ApplyWorldUVs(Mesh mesh, Vector3 origin, float tile)
+        {
+            var verts = mesh.vertices;
+            var normals = mesh.normals;
+            if (normals == null || normals.Length != verts.Length) { mesh.RecalculateNormals(); normals = mesh.normals; }
+            var uv = new Vector2[verts.Length];
+            float inv = 1f / tile;
+            for (int i = 0; i < verts.Length; i++)
+            {
+                Vector3 p = verts[i] + origin, n = normals[i];
+                if (Mathf.Abs(n.y) > 0.97f) { uv[i] = new Vector2(p.x, p.z) * inv; continue; }
+                var h = new Vector3(n.x, 0f, n.z).normalized;
+                var along = new Vector3(-h.z, 0f, h.x);
+                var up = (Vector3.up - n * n.y).normalized;       // směr do kopce po ploše
+                uv[i] = new Vector2(Vector3.Dot(p, along), Vector3.Dot(p, up)) * inv;
+            }
+            mesh.uv = uv;
         }
 
         static bool IsExcludedByName(Component c) => c.gameObject.name.StartsWith("Leaf");
