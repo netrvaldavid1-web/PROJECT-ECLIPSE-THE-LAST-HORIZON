@@ -21,6 +21,8 @@ namespace Eclipse.World
         public float Intensity { get => intensity; set => intensity = Mathf.Clamp01(value); }
         public Transform Target { get => target; set => target = value; }
         public WeatherController Weather { get => weather; set => weather = value; }
+        /// <summary>Intenzita, která se právě vykresluje (0 uvnitř objemu IndoorVolume).</summary>
+        public float EffectiveIntensity { get; private set; }
 
         void Awake()
         {
@@ -33,7 +35,9 @@ namespace Eclipse.World
             if (target == null && Camera.main != null) target = Camera.main.transform;
             if (target != null) transform.position = target.position;
             if (weather != null) intensity = weather.RainIntensity;
-            ApplyIntensity(intensity);
+            // Uvnitř (úkryt, interiér) neprší – fáze 5: zóny „uvnitř“.
+            bool indoors = target != null && IndoorVolume.IsIndoors(target.position);
+            ApplyIntensity(indoors ? 0f : intensity);
         }
 
         void OnDestroy()
@@ -43,6 +47,7 @@ namespace Eclipse.World
 
         void ApplyIntensity(float value)
         {
+            EffectiveIntensity = Mathf.Clamp01(value);
             if (rainSystem == null) return;
             var emission = rainSystem.emission;
             emission.rateOverTime = Mathf.Clamp01(value) * maxEmissionRate;

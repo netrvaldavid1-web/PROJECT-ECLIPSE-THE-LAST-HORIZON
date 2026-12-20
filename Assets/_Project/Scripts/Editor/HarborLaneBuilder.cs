@@ -246,13 +246,13 @@ namespace Eclipse.EditorTools
                 float x = x0;
                 while (x < x1 - 4f)
                 {
-                    float w = Mathf.Min(R(8f, 17f), x1 - x);
+                    float w = Mathf.Min(RI(0, 2) == 0 ? R(6f, 8.5f) : R(9f, 18f), x1 - x); // úzké kanálové domy i široké sklady
                     if (x1 - (x + w) < 5f) w = x1 - x;
                     float zc = north ? z1 - depth / 2 : z0 + depth / 2;
                     // Místo pro dílnu Okaforových (startovní lokace, BuildInteractables)
                     bool clash = avoidWorkshop && !north && x + w > -17.5f && x < -2.5f;
                     if (!clash)
-                        Building(parent, new Vector3(x + w / 2, 0, zc), new Vector3(w - 0.05f, RI(3, 6) * Floor, depth), walls[RI(0, walls.Length - 1)], roof);
+                        StyledBuilding(parent, new Vector3(x + w / 2, 0, zc), new Vector3(w - 0.05f, RI(3, 6) * Floor, depth), north ? Vector3.forward : Vector3.back);
                     x += w; count += clash ? 0 : 1;
                 }
             }
@@ -268,7 +268,7 @@ namespace Eclipse.EditorTools
                         if (innerZ1 - (z + w) < 5f) w = innerZ1 - z;
                         float d = Mathf.Min(11f, (x1 - x0) / 2.5f);
                         float xc = east ? x1 - d / 2 : x0 + d / 2;
-                        Building(parent, new Vector3(xc, 0, z + w / 2), new Vector3(d, RI(3, 5) * Floor, w - 0.05f), walls[RI(0, walls.Length - 1)], roof);
+                        StyledBuilding(parent, new Vector3(xc, 0, z + w / 2), new Vector3(d, RI(3, 5) * Floor, w - 0.05f), east ? Vector3.right : Vector3.left);
                         z += w; count++;
                     }
                 }
@@ -497,6 +497,7 @@ namespace Eclipse.EditorTools
             dnc.TimeDriver = time; dnc.SunLight = sun; dnc.Weather = weather;
             var rain = world.AddComponent<RainController>();
             rain.Weather = weather;
+            world.AddComponent<Eclipse.World.Streaming.CellStreamer>(); // buňky světa kolem hráčů (fáze 5)
 
             var sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Sky_Eclipse.mat");
             if (sky != null) RenderSettings.skybox = sky;

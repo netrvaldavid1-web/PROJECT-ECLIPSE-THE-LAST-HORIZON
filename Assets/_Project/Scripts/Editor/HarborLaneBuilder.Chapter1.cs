@@ -74,6 +74,11 @@ namespace Eclipse.EditorTools
             Box("Wall_S", c + new Vector3(0, h / 2, -d / 2 - t / 2), new Vector3(w, h, t), concrete, s);
             Box("Wall_W", c + new Vector3(-w / 2 - t / 2, h / 2, 0), new Vector3(t, h, d), concrete, s);
             Box("Wall_E", c + new Vector3(w / 2 + t / 2, h / 2, 0), new Vector3(t, h, d), concrete, s);
+            // zóna „uvnitř“: v úkrytu neprší (fáze 5)
+            var indoor = new GameObject("Indoor_Shelter").AddComponent<Eclipse.World.IndoorVolume>();
+            indoor.transform.SetParent(s, false);
+            indoor.transform.position = c + new Vector3(0, h / 2, 0);
+            indoor.Size = new Vector3(w + 1f, h + 1f, d + 1f);
             // lůžka podél stěn, bedny se zásobami, stůl triáže
             for (int i = 0; i < 5; i++)
             {

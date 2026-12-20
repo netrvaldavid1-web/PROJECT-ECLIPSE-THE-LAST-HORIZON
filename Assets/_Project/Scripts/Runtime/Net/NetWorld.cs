@@ -63,6 +63,8 @@ namespace Eclipse.Net
                 director.PartyItemCount = PartyItemCount;
                 NetworkManager.OnClientConnectedCallback += OnClientConnected;
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
+                // streamování buněk: server drží načtené okolí všech hráčů (kolize, logika); klient jen své (kamera)
+                Eclipse.World.Streaming.CellStreamer.TargetsProvider = CollectPlayerPositions;
             }
             else
             {
@@ -70,7 +72,15 @@ namespace Eclipse.Net
             }
         }
 
-        public override void OnNetworkDespawn()
+        void CollectPlayerPositions(List<Vector3> into)
+        {
+            if (Camera.main != null) into.Add(Camera.main.transform.position);
+            if (NetworkManager == null) return;
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                if (client.PlayerObject != null) into.Add(client.PlayerObject.transform.position);
+        }
+
+                public override void OnNetworkDespawn()
         {
             if (Instance == this) Instance = null;
             Interactor.Router = null;
@@ -78,6 +88,7 @@ namespace Eclipse.Net
             GroupVoteHub.Propose = null;
             GroupVoteHub.CastHandler = null;
             Party.CountProvider = null;
+            Eclipse.World.Streaming.CellStreamer.TargetsProvider = null;
             if (director != null)
             {
                 director.Flags.Changed -= OnServerFlagChanged;

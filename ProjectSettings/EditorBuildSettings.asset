@@ -8,5 +8,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/World/HarborLane/HarborLane.unity
     guid: 62d3661f80c559e419249de14e36a627
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_-1_0.unity
+    guid: 5c5c3e564e6d59340a3241e6cfc97a3c
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_0_0.unity
+    guid: eafadd834bd553842a55fc2fa2b237da
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_-1_1.unity
+    guid: 8d30d5e8b26b56745b0e2fe5801f0768
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_0_1.unity
+    guid: c708c00ee3054ed44bd0585c8cd6145c
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
