@@ -110,3 +110,18 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 ![Ulice v Old Quarter](img/faze5_08_ulice_oldquarter.png)
 
 *Kód napsal GPT 6.3 Astra přes OmniRoute (Codex Plus); revize, zapojení a ověření Claude.*
+
+---
+
+## Fáze 5d – detaily budov (grafika)
+
+- **Implementovaná (prototyp, blockout):** `HarborLaneBuilder.Details.cs` přidává ke každé budově v Harbor Lane i v buňkách: parapety pod okny (moderní budovy horizontální pásy), kamenné nadokenní římsy v Old Quarter, vchody s rámem, schody (s kolizí) a číslem domu, štíty a vystrčené cedule obchodů, okapové svody a žlaby, klimatizační jednotky, požární schodiště na části činžáků v přístavu, nakládací dveře a jeřábový trám u skladů (styl Speicherstadt), sokl v přízemí a techniku na plochých střechách (nádrže na vodu, výstupy na střechu, antény, satelity, strojovny a zábradlí u moderních budov).
+- Budovy s ustupujícím patrem techniku na střeše nedostávají (zasahovala by do patra).
+- Harbor Lane byl přestavěn (212 budov místo 207 – detaily posunuly náhodnou řadu); kapitola 1 dál prochází testy.
+- Testy: EditMode 134/134, PlayMode 12/12, NGO audit 0, konzole 0 chyb.
+- **Riziko:** scény jsou zhruba dvakrát větší (Harbor Lane 26 MB, Cell_0_1 31 MB), protože pomocné meshe detailů zůstávají ve scéně jako vypnuté zdroje sloučených meshů. Řešení: slučovač bude po sloučení odstraňovat zdrojové meshe, které nejsou assety.
+
+![Detaily ulice v Old Quarter](img/faze5_09_detaily_ulice.png)
+![Střechy s technikou](img/faze5_10_detaily_strechy.png)
+
+*Kód napsal GPT 6.3 Astra přes OmniRoute; revize, zapojení a ověření Claude.*

@@ -236,6 +236,10 @@ namespace Eclipse.EditorTools
                         new Vector3(R(-size.x * .35f, size.x * .35f), 0, R(-size.z * .35f, size.z * .35f)),
                         new Vector3(.65f,2.4f,.65f), roofMat, go.transform, false);
 
+            // detaily fasády a střechy; ustupující patro má vlastní střechu, technika by do něj zasahovala
+            bool setback = roofChoice == 2 && style != BuildingStyle.Warehouse;
+            DetailBuilding(go, basePos, size, outward, alongX, styleName, storeys, bay, shop, gable || setback, OldQuarter);
+
             return go;
         }
 
