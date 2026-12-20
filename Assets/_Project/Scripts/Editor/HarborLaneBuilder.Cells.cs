@@ -11,18 +11,35 @@ namespace Eclipse.EditorTools
     // Buňky světa pro streamování (fáze 5). Návrh: GPT (Codex) přes OmniRoute; revize a opravy Claude.
     public static partial class HarborLaneBuilder
     {
+        /// <summary>Obdélník jedné čtvrti uvnitř buňky.</summary>
+        readonly struct CellArea
+        {
+            public readonly string District; public readonly float X0, X1, Z0, Z1;
+            public CellArea(string district, float x0, float x1, float z0, float z1) { District = district; X0 = x0; X1 = x1; Z0 = z0; Z1 = z1; }
+        }
+
+        // Rozvržení Velmontu kolem Harbor Lane (fáze 5): Harbor Lane jih, Old Quarter sever, Meridian Heights dál na sever,
+        // University Hill na východ. Hlavní scéna Harbor Lane pokrývá x −150..150, z −88..150.
+        const float CampusX0 = 150f, CampusX1 = 450f, CampusZ0 = 150f, CampusZ1 = 512f;
+
         [MenuItem("Eclipse/Build World Cells")]
         public static string BuildCells()
         {
-            var results = new List<string>();
-            results.Add(BuildCell(new CellCoord(-1, 0), "Harbor", 150f, 256f));
-            results.Add(BuildCell(new CellCoord(0, 0), "Harbor", 150f, 256f));
-            results.Add(BuildCell(new CellCoord(-1, 1), "OldQuarter", 256f, 470f));
-            results.Add(BuildCell(new CellCoord(0, 1), "OldQuarter", 256f, 470f));
+            var results = new List<string>
+            {
+                BuildCell(new CellCoord(-1, 0), new CellArea("Harbor", -150f, 0f, 150f, 256f)),
+                BuildCell(new CellCoord(0, 0), new CellArea("Harbor", 0f, 150f, 150f, 256f), new CellArea("Campus", CampusX0, 256f, CampusZ0, 256f)),
+                BuildCell(new CellCoord(1, 0), new CellArea("Campus", 256f, CampusX1, CampusZ0, 256f)),
+                BuildCell(new CellCoord(-1, 1), new CellArea("OldQuarter", -150f, 0f, 256f, 512f)),
+                BuildCell(new CellCoord(0, 1), new CellArea("OldQuarter", 0f, 150f, 256f, 512f), new CellArea("Campus", CampusX0, 256f, 256f, CampusZ1)),
+                BuildCell(new CellCoord(1, 1), new CellArea("Campus", 256f, CampusX1, 256f, CampusZ1)),
+                BuildCell(new CellCoord(-1, 2), new CellArea("Meridian", -150f, 0f, 512f, 770f)),
+                BuildCell(new CellCoord(0, 2), new CellArea("Meridian", 0f, 150f, 512f, 768f)),
+            };
             return string.Join("\n", results);
         }
 
-        static string BuildCell(CellCoord coord, string district, float zContentMin, float zContentMax)
+        static string BuildCell(CellCoord coord, params CellArea[] areas)
         {
             Scene previousScene = EditorSceneManager.GetActiveScene();
             Transform previousRoot = _root;
@@ -39,81 +56,24 @@ namespace Eclipse.EditorTools
 
                 string sceneName = coord.SceneName;
                 Vector3 cellMin = WorldGrid.CellMin(coord);
-                float xMin = Mathf.Max(-150f, cellMin.x);
-                float xMax = Mathf.Min(150f, cellMin.x + WorldGrid.CellSize);
-                float zMin = Mathf.Max(zContentMin, cellMin.z);
-                float zMax = Mathf.Min(zContentMax, cellMin.z + WorldGrid.CellSize);
-
                 _rng = new System.Random(7000 + coord.X * 131 + coord.Z * 17);
-                _district = district;
                 _root = new GameObject(sceneName).transform;
-
-                bool oldQuarter = district == "OldQuarter";
-                // stejné hodnoty jako Harbor Lane – Mat() zapisuje barvu do sdíleného assetu
-                Material asphalt = Mat("Asphalt", new Color(0.17f, 0.17f, 0.18f), 0.25f);
-                Material pavement = oldQuarter
-                    ? Mat("StonePaving", new Color(.55f, .53f, .49f), .15f)
-                    : Mat("Pavement", new Color(0.46f, 0.45f, 0.43f), 0.15f);
-                Material ground = Mat("Courtyard", new Color(0.33f, 0.32f, 0.29f), 0.1f);
-                Material streetMat = oldQuarter
-                    ? Mat("Cobble", new Color(.4f, .38f, .35f))
-                    : asphalt;
-
-                Box("Cell_Ground", new Vector3((xMin + xMax) * .5f, -.5f, (zMin + zMax) * .5f),
-                    new Vector3(xMax - xMin, 1f, zMax - zMin), ground);
-
-                foreach (float sx in StreetsX)
-                {
-                    AddClippedBox("NorthSouth_Asphalt", sx, .01f, (zMin + zMax) * .5f,
-                        StreetW, .02f, zMax - zMin, streetMat, false, xMin, xMax, zMin, zMax);
-                    AddClippedBox("NorthSidewalk", sx - StreetW * .5f - Walk * .5f, .075f,
-                        (zMin + zMax) * .5f, Walk, .15f, zMax - zMin, pavement, true, xMin, xMax, zMin, zMax);
-                    AddClippedBox("SouthSidewalk", sx + StreetW * .5f + Walk * .5f, .075f,
-                        (zMin + zMax) * .5f, Walk, .15f, zMax - zMin, pavement, true, xMin, xMax, zMin, zMax);
-                }
-
-                float[] crossStreets = oldQuarter
-                    ? new[] { 300f, 370f, 440f }
-                    : new[] { 210f };
-                float crossWidth = oldQuarter ? 7f : 10f;
-                float crossWalk = oldQuarter ? 2.5f : Walk;
-                foreach (float sz in crossStreets)
-                {
-                    AddClippedBox("EastWest_Asphalt", (xMin + xMax) * .5f, .01f, sz,
-                        xMax - xMin, .02f, crossWidth, streetMat, false, xMin, xMax, zMin, zMax);
-                    AddClippedBox("NorthSidewalk", (xMin + xMax) * .5f, .075f,
-                        sz - crossWidth * .5f - crossWalk * .5f, xMax - xMin, .15f, crossWalk,
-                        pavement, true, xMin, xMax, zMin, zMax);
-                    AddClippedBox("SouthSidewalk", (xMin + xMax) * .5f, .075f,
-                        sz + crossWidth * .5f + crossWalk * .5f, xMax - xMin, .15f, crossWalk,
-                        pavement, true, xMin, xMax, zMin, zMax);
-                }
-
                 Transform buildings = new GameObject("Buildings").transform;
                 buildings.SetParent(_root, false);
-                var xIntervals = new List<Vector2>();
-                var zIntervals = new List<Vector2>();
-                BuildIntervals(xMin, xMax, StreetsX, StreetW * .5f + Walk, xIntervals);
-                BuildIntervals(zMin, zMax, crossStreets, crossWidth * .5f + crossWalk, zIntervals);
 
-                bool hasSquare = oldQuarter && xMin <= 5f && xMax > 5f && zMin <= 400f && zMax > 400f;
                 int buildingCount = 0;
-                foreach (Vector2 xi in xIntervals)
-                foreach (Vector2 zi in zIntervals)
+                foreach (var a in areas)
                 {
-                    if (oldQuarter) // náměstí zasahuje do dvou buněk – vynech ho všude
-                        buildingCount += AddBlockWithoutSquare(buildings, xi.x, xi.y, zi.x, zi.y);
-                    else
-                        buildingCount += AddBlock(buildings, xi.x, xi.y, zi.x, zi.y);
+                    // obsah vždy jen uvnitř vlastní buňky
+                    float xMin = Mathf.Max(a.X0, cellMin.x), xMax = Mathf.Min(a.X1, cellMin.x + WorldGrid.CellSize);
+                    float zMin = Mathf.Max(a.Z0, cellMin.z), zMax = Mathf.Min(a.Z1, cellMin.z + WorldGrid.CellSize);
+                    if (xMax <= xMin || zMax <= zMin) continue;
+                    _district = a.District == "OldQuarter" ? "OldQuarter" : "Harbor";
+                    buildingCount += BuildArea(a.District, xMin, xMax, zMin, zMax, buildings);
                 }
 
-                if (hasSquare)
-                    BuildCathedralSquare(pavement);
-
-                if (oldQuarter)
-                    BuildOldQuarterLamps(xMin, xMax, zMin, zMax);
-
                 string meshFolder = $"Assets/_Project/Scenes/World/Cells/CombinedMeshes/{sceneName}";
+                AssetDatabase.DeleteAsset(meshFolder); // staré sloučené meshe z předchozí stavby
                 Directory.CreateDirectory(meshFolder);
                 var report = BlockoutMeshCombiner.Combine(_root, 64f, meshFolder);
 
@@ -135,6 +95,80 @@ namespace Eclipse.EditorTools
                 if (sceneCreated && newScene.IsValid() && newScene.isLoaded)
                     EditorSceneManager.CloseScene(newScene, true);
             }
+        }
+
+        /// <summary>Zem, ulice a bloky jedné čtvrti v obdélníku (už oříznutém na buňku).</summary>
+        static int BuildArea(string district, float xMin, float xMax, float zMin, float zMax, Transform buildings)
+        {
+            bool oldQuarter = district == "OldQuarter", meridian = district == "Meridian", campus = district == "Campus";
+            // stejné hodnoty jako Harbor Lane – Mat() zapisuje barvu do sdíleného assetu
+            Material asphalt = Mat("Asphalt", new Color(0.17f, 0.17f, 0.18f), 0.25f);
+            Material pavement = oldQuarter
+                ? Mat("StonePaving", new Color(.55f, .53f, .49f), .15f)
+                : Mat("Pavement", new Color(0.46f, 0.45f, 0.43f), 0.15f);
+            Material ground = Mat("Courtyard", new Color(0.33f, 0.32f, 0.29f), 0.1f);
+            Material streetMat = oldQuarter ? Mat("Cobble", new Color(.4f, .38f, .35f)) : asphalt;
+
+            float[] nsStreets = campus ? new[] { 230f, 330f, 420f } : StreetsX;
+            float nsWidth = campus ? 8f : StreetW, nsWalk = campus ? 2.5f : Walk;
+            float[] crossStreets = oldQuarter ? new[] { 300f, 370f, 440f }
+                : meridian ? new[] { 580f, 660f, 740f }
+                : campus ? new[] { 210f, 300f, 400f }
+                : new[] { 210f };
+            float crossWidth = oldQuarter ? 7f : meridian ? 12f : campus ? 8f : 10f;
+            float crossWalk = oldQuarter || campus ? 2.5f : meridian ? 4f : Walk;
+
+            Box($"{district}_Ground", new Vector3((xMin + xMax) * .5f, -.5f, (zMin + zMax) * .5f),
+                new Vector3(xMax - xMin, 1f, zMax - zMin), ground);
+
+            foreach (float sx in nsStreets)
+            {
+                AddClippedBox("NorthSouth_Street", sx, .01f, (zMin + zMax) * .5f,
+                    nsWidth, .02f, zMax - zMin, streetMat, false, xMin, xMax, zMin, zMax);
+                AddClippedBox("Sidewalk_W", sx - nsWidth * .5f - nsWalk * .5f, .075f,
+                    (zMin + zMax) * .5f, nsWalk, .15f, zMax - zMin, pavement, true, xMin, xMax, zMin, zMax);
+                AddClippedBox("Sidewalk_E", sx + nsWidth * .5f + nsWalk * .5f, .075f,
+                    (zMin + zMax) * .5f, nsWalk, .15f, zMax - zMin, pavement, true, xMin, xMax, zMin, zMax);
+            }
+            foreach (float sz in crossStreets)
+            {
+                AddClippedBox("EastWest_Street", (xMin + xMax) * .5f, .01f, sz,
+                    xMax - xMin, .02f, crossWidth, streetMat, false, xMin, xMax, zMin, zMax);
+                AddClippedBox("Sidewalk_S", (xMin + xMax) * .5f, .075f,
+                    sz - crossWidth * .5f - crossWalk * .5f, xMax - xMin, .15f, crossWalk, pavement, true, xMin, xMax, zMin, zMax);
+                AddClippedBox("Sidewalk_N", (xMin + xMax) * .5f, .075f,
+                    sz + crossWidth * .5f + crossWalk * .5f, xMax - xMin, .15f, crossWalk, pavement, true, xMin, xMax, zMin, zMax);
+            }
+
+            var xIntervals = new List<Vector2>();
+            var zIntervals = new List<Vector2>();
+            BuildIntervals(xMin, xMax, nsStreets, nsWidth * .5f + nsWalk, xIntervals);
+            BuildIntervals(zMin, zMax, crossStreets, crossWidth * .5f + crossWalk, zIntervals);
+
+            int count = 0;
+            foreach (Vector2 xi in xIntervals)
+            foreach (Vector2 zi in zIntervals)
+            {
+                if (xi.y - xi.x < 12f || zi.y - zi.x < 12f) continue;
+                if (oldQuarter) count += AddBlockWithoutSquare(buildings, xi.x, xi.y, zi.x, zi.y);
+                else if (meridian)
+                {
+                    bool landmark = xi.x <= 5f && xi.y > 5f && zi.x <= 620f && zi.y > 620f; // Calder Tower
+                    count += FillHighriseBlock(buildings, xi.x, xi.y, zi.x, zi.y, landmark);
+                }
+                else if (campus)
+                {
+                    bool institute = xi.x <= 280f && xi.y > 280f && zi.x <= 350f && zi.y > 350f;
+                    count += FillCampusBlock(buildings, xi.x, xi.y, zi.x, zi.y, institute);
+                }
+                else count += AddBlock(buildings, xi.x, xi.y, zi.x, zi.y);
+            }
+
+            if (oldQuarter && xMin <= 5f && xMax > 5f && zMin <= 400f && zMax > 400f)
+                BuildCathedralSquare(pavement);
+            if (oldQuarter)
+                BuildOldQuarterLamps(xMin, xMax, zMin, zMax);
+            return count;
         }
 
         static void AppendBuildScene(string path)
@@ -170,8 +204,8 @@ namespace Eclipse.EditorTools
             float cursor = min;
             foreach (float street in streets)
             {
-                float start = Mathf.Max(min, street - extent);
-                float end = Mathf.Min(max, street + extent);
+                float start = Mathf.Clamp(street - extent, min, max); // ulice mimo rozsah nesmí roztáhnout blok za hranici
+                float end = Mathf.Clamp(street + extent, min, max);
                 if (start > cursor)
                     result.Add(new Vector2(cursor, start));
                 cursor = Mathf.Max(cursor, end);

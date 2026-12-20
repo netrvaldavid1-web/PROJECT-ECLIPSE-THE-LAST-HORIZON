@@ -70,3 +70,31 @@ Zatím neměřeno. Slučování meshů drží počet rendererů nízko, ale prof
 Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multiplayer) funguje beze změn, všechny testy prochází.
 
 *Pomoc jiných modelů přes OmniRoute: mřížku buněk, styly domů a builder buněk navrhl GPT (Codex), Grok úkol se styly nestihl v časovém limitu. Revizi, opravy, zapojení a ověření dělal Claude.*
+
+---
+
+## Fáze 5b – doplněk
+
+1. **Co bylo dokončeno – pojistka proti propadu:** Implementována `Eclipse.Core.WorldReadiness` s `Provider Func<Vector3,bool>` a `CellStreamer.IsReadyAt`: vrací `true`, pokud pro buňku neexistuje scéna nebo je načtená; jinak naplánuje okamžitý `Tick`. `PlayerController` při nepřipraveném světě pod hráčem neaplikuje gravitaci ani pohyb; zpřístupňuje `WaitingForWorld`. **Stav: otestovaná** v Play módu na jednom hráči: po teleportu na `(5, 0.3, 600)` do nenačtené `Cell_0_2` zůstal hráč na y 0.30, buňka se načetla jako první a hráč poté dosedl na y 0.08. Test ve dvou procesech neproběhl.
+
+2. **Builder čtvrtí:** `HarborLaneBuilder.Districts.cs` obsahuje Meridian Heights (finanční čtvrť, z 512–768; podium a 1–3 věže vysoké 40–130 m; Calder Tower 182 m + špice 25 m, tři ústupky, prosklená lobby a `CalderTower_EntryPoint`) a University Hill (kampus x 150–450, z 150–512; trávníky, cesty, neoklasicistní budovy se sloupovím a štítem, moderní budovy a stromy, část podzimní). Součástí je Ústav fyziky atmosféry z r. 1979 s kopulí observatoře a meteorologickým stožárem a `Institute_EntryPoint`. **Stav: prototyp.**
+
+3. **Builder buněk:** Přepracován pro více čtvrtí v jedné buňce (`CellArea`). Počty budov: `Cell_-1_0` (64), `Cell_0_0` (68), `Cell_1_0` (10), `Cell_-1_1` (135), `Cell_0_1` (142), `Cell_1_1` (17), `Cell_-1_2` (18), `Cell_0_2` (14). **Stav: prototyp** – blockout bez interiérů.
+
+4. **Opravené chyby:** Lobby Calder Tower byla přesunuta z vnitřku věže před fasádu. Sloupoví kampusu nyní respektuje orientaci budov podél os X nebo Z. Ořezání intervalů na hranici čtvrti opravilo čtyřnásobné vytvoření Ústavu fyziky atmosféry (`Mathf.Clamp`). Křížové cesty se nyní tvoří jen v blocích nad 60 m; kratší bloky mohou obsahovat budovy. Název fasádního materiálu nyní obsahuje typ textury; Harbor Lane i buňky byly přestavěny. Smazáno 32 nepoužívaných materiálů a 323 osiřelých sloučených meshů. Oba buildery před stavbou mažou staré meshe. **Stav: implementovaná.**
+
+5. **Testy a kontrola:** EditMode 134/134, včetně 2 nových `WorldReadinessTests`; PlayMode 12/12; NGO audit bez problémů; konzole bez chyb. **Stav: otestovaná** v uvedeném rozsahu.
+
+6. **Nedokončeno:** NavMesh po buňkách, test streamování ve dvou procesech, floating origin, HLOD a benchmark. Nemocnice St. Aurel zatím není. Mrakodrapy nemají interiéry ani osvětlení oken; blackout odpovídá příběhu, ale bez detailů.
+
+7. **Výkon:** Neměřen. Počet sloučených objektů na buňku je 49–300.
+
+8. **Riziko:** Calder Tower dosahuje 182 m. Mlha 0.01 ve scéně ji zakrývá; viditelnost dominant bude potřeba řešit pomocí LOD nebo impostorů.
+
+9. **Obrázky:**  
+   ![Pohled na Old Quarter, kampus a Meridian Heights](img/faze5_05_prehled_ctvrti.png)  
+   ![Věže Meridian Heights z ulice](img/faze5_06_meridian.png)
+
+10. **Lze bezpečně pokračovat?** Ano, v další práci na projektu; streamování ve dvou procesech ani uvedené nedokončené systémy zatím ověřeny nebo dokončeny nejsou.
+
+*Na builderu čtvrtí pracoval GPT Codex; návrh tohoto doplňku reportu připravil GPT Luna. Revize a ověření: Claude.*

@@ -20,5 +20,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/World/Cells/Cell_0_1.unity
     guid: c708c00ee3054ed44bd0585c8cd6145c
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_1_0.unity
+    guid: 7690c47ddd6de6941bc7ed40538ffc1f
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_1_1.unity
+    guid: 54294765e699c504d8054a0bba26e607
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_-1_2.unity
+    guid: ca803be0dc4c7554eb8d3f5e866e2e28
+  - enabled: 1
+    path: Assets/_Project/Scenes/World/Cells/Cell_0_2.unity
+    guid: df14a96582537e4408e9aa2216598613
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

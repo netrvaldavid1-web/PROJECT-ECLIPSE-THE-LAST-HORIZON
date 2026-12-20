@@ -55,7 +55,21 @@ namespace Eclipse.World.Streaming
             }
         }
 
+        void OnEnable() => Eclipse.Core.WorldReadiness.Provider = IsReadyAt;
+        void OnDisable() { if (Eclipse.Core.WorldReadiness.Provider == (System.Func<Vector3, bool>)IsReadyAt) Eclipse.Core.WorldReadiness.Provider = null; }
         void OnDestroy() { if (Instance == this) Instance = null; }
+
+        /// <summary>
+        /// Je pozice připravená? True, pokud pro její buňku žádná scéna neexistuje (obsah hlavní scény)
+        /// nebo je buňka načtená. Chybějící buňku navíc hned zařadí – další Tick ji načte přednostně.
+        /// </summary>
+        public bool IsReadyAt(Vector3 position)
+        {
+            var c = WorldGrid.FromWorld(position);
+            if (!_available.ContainsKey(c) || _loadedKeys.Contains(c)) return true;
+            _next = 0f; // naplánuj hned
+            return false;
+        }
 
         void Update()
         {

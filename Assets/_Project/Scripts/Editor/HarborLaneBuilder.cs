@@ -49,6 +49,8 @@ namespace Eclipse.EditorTools
             BuildStreetProps();
             int interactables = BuildInteractables();
             var world = BuildWorldSystems();
+            AssetDatabase.DeleteAsset(CombinedMeshDir); // staré meshe z předchozí stavby
+            System.IO.Directory.CreateDirectory(CombinedMeshDir);
             var combine = BlockoutMeshCombiner.Combine(_root, 64f, CombinedMeshDir);
             var player = BuildPlayer(PlayerStart, 90f);
             var director = BuildChapter1(player, world);

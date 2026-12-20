@@ -51,6 +51,9 @@ namespace Eclipse.Gameplay
         /// <summary>Když je true (dialog, tablet), postava stojí a nereaguje na vstup pohybu.</summary>
         public bool InputLocked { get; set; }
 
+        /// <summary>True, dokud se pod hráčem načítá buňka světa (postava stojí).</summary>
+        public bool WaitingForWorld { get; private set; }
+
         public void SetCameraRig(PlayerCameraRig rig) => cameraRig = rig;
 
         void Update()
@@ -70,6 +73,15 @@ namespace Eclipse.Gameplay
             if (dir != Vector3.zero) _lastDir = dir;
 
             UpdateHeight(dt);
+
+            // Buňka světa pod hráčem se ještě načítá (teleport, respawn) – nepadat skrz prázdno.
+            if (!Eclipse.Core.WorldReadiness.IsReadyAt(transform.position))
+            {
+                _speed = 0f; _verticalVelocity = 0f;
+                WaitingForWorld = true;
+                return;
+            }
+            WaitingForWorld = false;
 
             if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
             _verticalVelocity += gravity * dt;
