@@ -140,6 +140,12 @@ namespace Eclipse.EditorTools
                     sz + crossWidth * .5f + crossWalk * .5f, xMax - xMin, .15f, crossWalk, pavement, true, xMin, xMax, zMin, zMax);
             }
 
+            // výbava ulic: opuštěná auta, mobiliář, odpadky (3 dny po Eclipse, síť je mrtvá)
+            var dressing = new GameObject($"StreetDressing_{district}").transform;
+            dressing.SetParent(_root, false);
+            DressStreets(dressing, xMin, xMax, zMin, zMax, nsStreets, nsWidth, nsWalk,
+                crossStreets, crossWidth, crossWalk, district);
+
             var xIntervals = new List<Vector2>();
             var zIntervals = new List<Vector2>();
             BuildIntervals(xMin, xMax, nsStreets, nsWidth * .5f + nsWalk, xIntervals);

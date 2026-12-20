@@ -98,3 +98,15 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 10. **Lze bezpečně pokračovat?** Ano, v další práci na projektu; streamování ve dvou procesech ani uvedené nedokončené systémy zatím ověřeny nebo dokončeny nejsou.
 
 *Na builderu čtvrtí pracoval GPT Codex; návrh tohoto doplňku reportu připravil GPT Luna. Revize a ověření: Claude.*
+---
+
+## Fáze 5c – výbava ulic (grafika)
+
+- **Implementovaná (prototyp, blockout):** `HarborLaneBuilder.Props.cs` – opuštěná auta (sedan, hatchback, SUV, dodávka; část s otevřenými dveřmi, část stojí šikmo v jízdních pruzích, ojedinělé ťukance), nefunkční semafory, koše s pytli, lavičky, zastávky, sloupky v Meridian Heights, stojany na kola v kampusu, bedny a palety v přístavu, papíry na chodnících. Odpovídá kánonu: síť je mrtvá, moderní auta s elektronikou zůstala stát.
+- Zapojeno do všech buněk (Old Quarter, Meridian Heights, University Hill, okraj Harbor). Hlavní scéna Harbor Lane zatím ne – je tam hratelná kapitola 1 s NPC a výbava by mohla blokovat cesty; nejdřív NavMesh.
+- Testy: EditMode 134/134, PlayMode 12/12, konzole 0 chyb.
+
+![Ulice v Meridian Heights](img/faze5_07_ulice_meridian.png)
+![Ulice v Old Quarter](img/faze5_08_ulice_oldquarter.png)
+
+*Kód napsal GPT 6.3 Astra přes OmniRoute (Codex Plus); revize, zapojení a ověření Claude.*
