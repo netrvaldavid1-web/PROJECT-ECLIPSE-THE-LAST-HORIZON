@@ -55,7 +55,8 @@ namespace Eclipse.EditorTools
             var player = BuildPlayer(PlayerStart, 90f);
             var director = BuildChapter1(player, world);
             BakeNavMesh();
-            int npcs = BuildNpcs(world.GetComponent<WorldTimeDriver>());
+            int npcs = BuildNpcs(world.GetComponent<WorldTimeDriver>(), world.GetComponent<WeatherController>());
+            BuildAmbience();
             Debug.Log("Slučování meshů: " + combine);
             string playerName = player.name;
             BuildNetwork(player, director, world);
@@ -343,13 +344,21 @@ namespace Eclipse.EditorTools
             // skladiště v pásu mezi Harbor Lane a nábřežím
             foreach (float wx in new[] { -125f, -65f, 20f, 80f, 135f })
                 Box("Warehouse", new Vector3(wx, 4.5f, -80.5f), new Vector3(R(24f, 34f), 9f, 9f), ware, h);
-            for (int i = 0; i < 30; i++)
+            var containerX = new List<float>();
+            for (int i = 0; i < 60 && containerX.Count < 22; i++)
             {
-                float x = R(-140f, 140f), z = R(-87f, -85.5f);
+                float x = R(-140f, 140f);
                 if (Mathf.Abs(x - (-10f)) < 14f) continue; // výhled na moře ze startu
+                if (containerX.Exists(o => Mathf.Abs(o - x) < 6.4f)) continue; // stohy se nesmí prolínat
+                if (Mathf.Abs(x + 60f) < 9.8f || Mathf.Abs(x - 100f) < 9.8f) continue; // nohy jeřábů
+                containerX.Add(x);
+                float z = R(-86.22f, -86.19f); // přesně mezi sklady (-85) a pacholaty (-87,4)
                 int stack = RI(1, 3);
                 for (int s = 0; s < stack; s++)
-                    Box("Container", new Vector3(x, 1.3f + s * 2.6f, z - 0.5f), new Vector3(6.1f, 2.6f, 2.45f), containerMats[RI(0, 3)], h);
+                {
+                    var box = InboxAssets.Place("Container20ft", h, new Vector3(x + R(-.06f, .06f), s * 2.591f, z), RI(0, 1) * 180f, StaticFlags);
+                    InboxAssets.Repaint(box, RI(0, InboxAssets.PaintCount + 1));
+                }
             }
             foreach (float cx in new[] { -60f, 100f })
             {
@@ -561,7 +570,7 @@ namespace Eclipse.EditorTools
             AssetDatabase.CreateAsset(surf.navMeshData, path);
         }
 
-        static int BuildNpcs(WorldTimeDriver clock)
+        static int BuildNpcs(WorldTimeDriver clock, WeatherController weather)
         {
             var parent = new GameObject("NPCs").transform; parent.SetParent(_root);
             var places = new[]
@@ -578,6 +587,7 @@ namespace Eclipse.EditorTools
                 ("Sousedka Irena", new Color(0.4f, 0.22f, 0.25f), new Vector3(-36f, 0, -63f), new[] { new ScheduleEntry(8f, "fronta na vodu", "corner"), new ScheduleEntry(15f, "u dílny", "workshop"), new ScheduleEntry(19f, "doma", "home_b") }),
                 ("Kluk Felix", new Color(0.22f, 0.32f, 0.4f), new Vector3(-6f, 0, -63.5f), new[] { new ScheduleEntry(9f, "toulá se", "quay"), new ScheduleEntry(16f, "toulá se", "corner"), new ScheduleEntry(19.5f, "doma", "home_a") }),
             };
+            var barks = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Narrative/HarborBarks.csv");
             int n = 0;
             foreach (var d in npcs)
             {
@@ -590,6 +600,8 @@ namespace Eclipse.EditorTools
                 var agent = go.AddComponent<NavMeshAgent>();
                 agent.speed = 1.3f; agent.angularSpeed = 240f; agent.radius = 0.3f; agent.height = 1.8f; agent.baseOffset = 1f;
                 go.AddComponent<NpcScheduleAgent>().Configure(d.name, clock, d.sched, places);
+                string id = d.name.Split(' ')[^1];
+                go.AddComponent<Eclipse.Narrative.NpcBarks>().Configure(barks, id, id, clock, weather);
                 n++;
             }
             return n;

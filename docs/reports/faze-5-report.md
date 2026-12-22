@@ -195,3 +195,25 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
   Bez linků je cesta přes hranici neúplná. Linky tedy skutečně dělají spojení.
 - Nové testy `CellNavigationTests` (2). Testy: EditMode 138/138, PlayMode 12/12, konzole 0 chyb.
 - **Zbývá:** NPC zatím v buňkách nejsou (jen 3 v Harbor Lane). Agent, který stojí na hranici, když se sousední buňka uvolní, zatím nemá ošetřené chování. Řeší se to až s NPC v buňkách.
+
+---
+
+## Fáze 5i – první dodávka modelů, zvuků a textů z Inboxu
+
+**Modely jsou PROTOTYP (betaverze autora), ne finální assety.** Zapojení do města je implementované a otestované.
+
+- **Vozidla (7):** Auric E2 v05, Vellman C4 v05, Kestrel 90 v02, 96 v03, 98 v02, Northline 92 a 99 v01. Nahradila krabicová auta: ve městě jich stojí 557. Skladba se liší podle čtvrti (Meridian hlavně elektromobily, Old Quarter hlavně starší Kestrely, přístav víc užitkových). Lak má 8 barevných variant se zachovanou špínou, zhruba 3/11 vozů zůstává v původní barvě.
+- **Předměty (5):** kontejner 20 ft (stohy se už neprolínají), generátor a kanystry v krytu, palety a bedny na ryby v přístavu.
+- **LOD:** auta 35–38 tis. / 6–8 tis. / 5,2 tis. trojúhelníků. Kolize je jeden kvádr.
+- **Výměna za novější verzi:** přidat složku `Nazev_vNN` do Inboxu, spustit `python tools/inbox/import_inbox.py`, v Unity `Eclipse/Inbox/Rebuild Prefabs` a přestavět město (asi 4 min). Vybere se nejvyšší verze.
+- **Zvuky (syntetický prototyp):** smyčka generátoru v krytu, moře podél nábřeží. Start a stop generátoru jsou jen naimportované.
+- **Hlášky NPC:** Tomas, Irena a Felix zdraví hráče a komentují déšť, noc a běžné chvíle (cs/en, titulek). Situace „help“ se sama nespouští. T03 upravena, protože „sedm dní volna“ neodpovídá začátku hry (3 dny po Eclipse).
+- **Poznámky (12):** po kontrole kánonu uložené v `docs/obsah/Poznamky-pristav.md` jako návrh, **ve hře zatím nejsou**.
+- **Podíl modelů:** hlášky, testy prefabů a revizi kódu napsala GPT 6.3 Astra, kontrolu kánonu Grok 4.7.
+- **Testy:** EditMode 173/173, PlayMode 12/12, audit NGO 0 chyb, konzole 0 chyb. Cesty mezi buňkami kompletní (40 linků). V Play Mode ověřen titulek hlášky a běžící smyčky generátoru a moře.
+- **Zbývá / rizika:** výkon s 557 auty nezměřen; všechna auta stejného modelu mají stejnou SPZ; auta nejdou řídit ani otevřít; zvuky nikdo neposlouchal ve hře; hlášky se v multiplayeru vybírají u každého hráče zvlášť.
+
+![Auta v přístavu](img/faze5_17_auta_harbor.png)
+![Meridian Heights](img/faze5_18_auta_meridian.png)
+![Old Quarter](img/faze5_19_auta_oldquarter.png)
+![Úrovně detailu](img/faze5_20_lod.png)

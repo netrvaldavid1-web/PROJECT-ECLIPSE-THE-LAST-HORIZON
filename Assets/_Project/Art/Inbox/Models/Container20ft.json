@@ -1,0 +1,58 @@
+{
+ "name": "Container20ft",
+ "paint": "HarbourBlue_00ec1f",
+ "materials": [
+  {
+   "metallic": 0.78,
+   "smoothness": 0.36,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.527,
+    0.537,
+    0.517
+   ],
+   "name": "Galvanized_5ee1",
+   "base": "Galvanized"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.36,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.168,
+    0.16,
+    0.156
+   ],
+   "name": "Gasket_4f99",
+   "base": "Gasket"
+  },
+  {
+   "metallic": 0.5,
+   "smoothness": 0.36,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.235,
+    0.258,
+    0.272
+   ],
+   "name": "Graphite_555f",
+   "base": "Graphite"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1.0,
+   "tex": "HarbourBlue_00ec1f",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "name": "HarbourBlue_00ec1f",
+   "base": "Harbour blue"
+  }
+ ]
+}

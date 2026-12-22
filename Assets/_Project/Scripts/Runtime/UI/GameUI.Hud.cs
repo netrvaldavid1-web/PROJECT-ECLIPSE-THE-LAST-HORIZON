@@ -49,6 +49,7 @@ namespace Eclipse.UI
             QueryDialogue(root);
             QueryVote(root);
             QueryTablet(root);
+            QueryBarks(root);
         }
 
         // ---- cíl úkolu

@@ -1,0 +1,201 @@
+{
+ "name": "Kestrel96",
+ "paint": "Garnet_dd5718",
+ "materials": [
+  {
+   "metallic": 0.78,
+   "smoothness": 0.71,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.729,
+    0.755,
+    0.767
+   ],
+   "name": "Alloy_e186",
+   "base": "Alloy"
+  },
+  {
+   "metallic": 0.24,
+   "smoothness": 0.77,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.936,
+    0.491,
+    0.123
+   ],
+   "name": "Amber_d5a0",
+   "base": "Amber"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.53,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.152,
+    0.306,
+    0.455
+   ],
+   "name": "AureliaPlate_1ec0",
+   "base": "Aurelia plate"
+  },
+  {
+   "metallic": 0.13,
+   "smoothness": 0.53,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.203,
+    0.218,
+    0.229
+   ],
+   "name": "Charcoal_b998",
+   "base": "Charcoal"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1.0,
+   "tex": "Garnet_dd5718",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "name": "Garnet_dd5718",
+   "base": "Garnet"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.13,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.309,
+    0.313,
+    0.311
+   ],
+   "name": "GraphiteCloth_28e4",
+   "base": "Graphite cloth"
+  },
+  {
+   "metallic": 0.17,
+   "smoothness": 0.71,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.973,
+    0.47,
+    0.061
+   ],
+   "name": "IndicatorLens_ebd7",
+   "base": "Indicator lens"
+  },
+  {
+   "metallic": 0.37,
+   "smoothness": 0.81,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.843,
+    0.854,
+    0.827
+   ],
+   "name": "Lens_e016",
+   "base": "Lens"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.59,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.106,
+    0.093,
+    0.1
+   ],
+   "name": "LensSeal_7712",
+   "base": "Lens seal"
+  },
+  {
+   "metallic": 0.13,
+   "smoothness": 0.68,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.517,
+    0.039,
+    0.013
+   ],
+   "name": "Reflector_6a0c",
+   "base": "Reflector"
+  },
+  {
+   "metallic": 0.45,
+   "smoothness": 0.79,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.755,
+    0.774,
+    0.748
+   ],
+   "name": "ReversingLens_bcf2",
+   "base": "Reversing lens"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.2,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.527,
+    0.517,
+    0.489
+   ],
+   "name": "RoofLining_7288",
+   "base": "Roof lining"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.32,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.118,
+    0.128,
+    0.138
+   ],
+   "name": "Rubber_6d03",
+   "base": "Rubber"
+  },
+  {
+   "metallic": 0.14,
+   "smoothness": 0.71,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.722,
+    0.07,
+    0.039
+   ],
+   "name": "RubyLens_aa4c",
+   "base": "Ruby lens"
+  },
+  {
+   "metallic": 0.64,
+   "smoothness": 0.84,
+   "alpha": 0.31,
+   "tex": "",
+   "color": [
+    0.335,
+    0.433,
+    0.461
+   ],
+   "name": "SmokedGlass_bfdc",
+   "base": "Smoked glass"
+  }
+ ]
+}

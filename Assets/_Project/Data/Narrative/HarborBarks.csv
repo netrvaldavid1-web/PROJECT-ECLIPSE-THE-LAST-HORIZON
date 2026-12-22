@@ -1,0 +1,31 @@
+id;postava;situace;cs;en
+T01;Tomas;greeting;Zdravím. Tuhle lávku dneska radši obejdi.;Morning. Best go around that gangway today.
+T02;Tomas;greeting;Á, další pár rukou. Máš chvilku?;Ah, another pair of hands. Got a minute?
+T03;Tomas;idle;Takovýhle volno jsem ještě neměl. A nesedl jsem si.;Never had time off like this. Still haven't sat down.
+T04;Tomas;idle;Podle přílivu je čas na oběd.;Tide says it's lunchtime.
+T05;Tomas;rain;Aspoň nemusím mejt palubu.;Saves me scrubbing the deck.
+T06;Tomas;rain;Ty rukavice už snad mají žábry.;These gloves must've grown gills by now.
+T07;Tomas;night;Slyšíš to klepání? To je jenom stěžeň.;Hear that knocking? Just the mast.
+T08;Tomas;night;Drž se u zdi. Molo tady končí.;Keep close to the wall. Pier ends here.
+T09;Tomas;help;Díky. Moje záda ti taky děkujou.;Thanks. My back says thanks too.
+T10;Tomas;help;Pěknej uzel. Kde ses to naučil?;Nice knot. Where'd you learn that?
+I01;Irena;greeting;Ahoj. Konec fronty je u těch modrých dveří.;Hi. The queue ends by those blue doors.
+I02;Irena;greeting;Dobrý den. Nesete vodu i někomu dalšímu?;Hello. Are you collecting water for anyone else?
+I03;Irena;idle;Počkat. Koho jsem to měla vystřídat?;Hang on. Who was I supposed to relieve?
+I04;Irena;idle;Ještě dvě lahve pro paní nahoře. Pak si sednu.;Two more bottles for the lady upstairs. Then I'll sit down.
+I05;Irena;rain;Schovejte se pod stříšku. Místo vám podržím.;Get under the awning. I'll save your place.
+I06;Irena;rain;Prosím vás, podržíte mi deštník nad seznamem?;Could you hold the umbrella over my list, please?
+I07;Irena;night;Posviťte mi sem. Ty řádky už mi splývají.;Shine a light here. The lines are blurring together.
+I08;Irena;night;Potichu, prosím. Malá konečně usnula.;Keep it down, please. The little one's finally asleep.
+I09;Irena;help;Děkuju. Konečně mám obě ruce volné.;Thank you. Finally, two free hands.
+I10;Irena;help;Zvládnete to tu chvíli? Jen si dojdu pro svetr.;Can you take over a minute? I'll just grab my jumper.
+F01;Felix;greeting;Čau! Neviděl jsi tu rezavou kočku?;Hey! Have you seen that ginger cat?
+F02;Felix;greeting;Hele, umíš pouštět žabky?;Hey, can you skip stones?
+F03;Felix;idle;Zrovna jsem byl v posledním kole. Fakt posledním.;I was on the last lap. The very last one.
+F04;Felix;idle;Myslíš, že se mi ta hra uložila?;Think my game saved?
+F05;Felix;rain;Závodíme s kapkama na skle. Tamhleta je moje.;We're racing raindrops down the window. That one's mine.
+F06;Felix;rain;Kolik vody se asi vejde do jedný boty?;How much water do you reckon one shoe holds?
+F07;Felix;night;Tolik hvězd tu bylo vždycky?;Were there always this many stars?
+F08;Felix;night;Zhasni na vteřinu. Ukážu ti Velkej vůz.;Switch it off a second. I'll show you the Plough.
+F09;Felix;help;Jé, díky! Teď mi chybí už jenom dvě kolečka.;Oh, thanks! Just two more wheels to go.
+F10;Felix;help;Tys ho našel! Můžu si tu baterku ještě půjčit?;You found it! Can I borrow the torch again?

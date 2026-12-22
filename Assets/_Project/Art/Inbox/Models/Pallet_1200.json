@@ -1,0 +1,71 @@
+{
+ "name": "Pallet_1200",
+ "paint": "",
+ "materials": [
+  {
+   "metallic": 0.78,
+   "smoothness": 0.4,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.527,
+    0.537,
+    0.517
+   ],
+   "name": "Galvanized_bd8c",
+   "base": "Galvanized"
+  },
+  {
+   "metallic": 0,
+   "smoothness": 0.15,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.634,
+    0.517,
+    0.381
+   ],
+   "name": "Pine0_6c04",
+   "base": "Pine0"
+  },
+  {
+   "metallic": 0,
+   "smoothness": 0.15,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.584,
+    0.467,
+    0.341
+   ],
+   "name": "Pine1_54f5",
+   "base": "Pine1"
+  },
+  {
+   "metallic": 0,
+   "smoothness": 0.15,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.673,
+    0.556,
+    0.424
+   ],
+   "name": "Pine2_c1b0",
+   "base": "Pine2"
+  },
+  {
+   "metallic": 0,
+   "smoothness": 0.12,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.547,
+    0.437,
+    0.323
+   ],
+   "name": "Pine3_7488",
+   "base": "Pine3"
+  }
+ ]
+}

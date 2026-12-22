@@ -75,12 +75,14 @@ namespace Eclipse.UI
         {
             if (_renderer == null) _renderer = GetComponent<PanelRenderer>();
             _renderer.RegisterUIReloadCallback(OnUIReload);
+            BindBarks();
         }
 
         void OnDisable()
         {
             if (_renderer != null) _renderer.UnregisterUIReloadCallback(OnUIReload);
             TeardownVote();
+            UnbindBarks();
             ReleaseModal();
         }
 
@@ -179,6 +181,7 @@ namespace Eclipse.UI
 
         void Update()
         {
+            TickBarks();
             var kb = Keyboard.current;
             var pad = Gamepad.current;
             if (pad != null && pad.wasUpdatedThisFrame) SetPad(true);

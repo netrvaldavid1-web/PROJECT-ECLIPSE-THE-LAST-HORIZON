@@ -1,0 +1,175 @@
+{
+ "name": "Northline99",
+ "paint": "Sage_c97de8",
+ "materials": [
+  {
+   "metallic": 0.78,
+   "smoothness": 0.71,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.729,
+    0.755,
+    0.767
+   ],
+   "name": "Alloy_e186",
+   "base": "Alloy"
+  },
+  {
+   "metallic": 0.24,
+   "smoothness": 0.77,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.936,
+    0.491,
+    0.123
+   ],
+   "name": "Amber_d5a0",
+   "base": "Amber"
+  },
+  {
+   "metallic": 0.13,
+   "smoothness": 0.53,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.203,
+    0.218,
+    0.229
+   ],
+   "name": "Charcoal_b998",
+   "base": "Charcoal"
+  },
+  {
+   "metallic": 0.27,
+   "smoothness": 0.48,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.172,
+    0.179,
+    0.176
+   ],
+   "name": "Frame_897c",
+   "base": "Frame"
+  },
+  {
+   "metallic": 0.37,
+   "smoothness": 0.81,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.843,
+    0.854,
+    0.827
+   ],
+   "name": "Lens_e016",
+   "base": "Lens"
+  },
+  {
+   "metallic": 0.32,
+   "smoothness": 0.53,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.37,
+    0.414,
+    0.272
+   ],
+   "name": "OldCan_767b",
+   "base": "Old can"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.32,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.118,
+    0.128,
+    0.138
+   ],
+   "name": "Rubber_6d03",
+   "base": "Rubber"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1.0,
+   "tex": "Sage_c97de8",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "name": "Sage_c97de8",
+   "base": "Sage"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.13,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.342,
+    0.337,
+    0.319
+   ],
+   "name": "SeatWeave_bd96",
+   "base": "Seat weave"
+  },
+  {
+   "metallic": 0.43,
+   "smoothness": 0.83,
+   "alpha": 0.31,
+   "tex": "",
+   "color": [
+    0.353,
+    0.424,
+    0.447
+   ],
+   "name": "SmokedGlass_a7d9",
+   "base": "Smoked glass"
+  },
+  {
+   "metallic": 0.61,
+   "smoothness": 0.61,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.452,
+    0.468,
+    0.465
+   ],
+   "name": "Steel_da36",
+   "base": "Steel"
+  },
+  {
+   "metallic": 0.26,
+   "smoothness": 0.76,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.694,
+    0.086,
+    0.039
+   ],
+   "name": "Stop_509a",
+   "base": "Stop"
+  },
+  {
+   "metallic": 0.0,
+   "smoothness": 0.53,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.792,
+    0.475,
+    0.147
+   ],
+   "name": "TieDown_82ee",
+   "base": "Tie down"
+  }
+ ]
+}

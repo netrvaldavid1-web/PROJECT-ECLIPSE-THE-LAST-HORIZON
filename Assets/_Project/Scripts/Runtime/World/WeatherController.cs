@@ -1,9 +1,10 @@
+using Eclipse.Core;
 using UnityEngine;
 
 namespace Eclipse.World
 {
     /// <summary>Komponenta počasí: drží <see cref="WeatherState"/> a tickuje ho. Ostatní systémy ji čtou volitelně.</summary>
-    public sealed class WeatherController : MonoBehaviour
+    public sealed class WeatherController : MonoBehaviour, IRainProvider
     {
         [SerializeField] WeatherType initialWeather = WeatherType.Clear;
         [SerializeField, Min(0.1f)] float transitionSeconds = 20f;

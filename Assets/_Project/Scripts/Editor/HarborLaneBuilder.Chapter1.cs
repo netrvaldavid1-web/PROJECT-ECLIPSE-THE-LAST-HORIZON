@@ -87,7 +87,10 @@ namespace Eclipse.EditorTools
             }
             Box("TriageTable", c + new Vector3(1.5f, 0.45f, 0f), new Vector3(2.2f, 0.9f, 1f), Mats["Wood"], s);
             Box("SupplyCrates", c + new Vector3(6.6f, 0.5f, 3.8f), new Vector3(1.6f, 1f, 1.2f), crateMat, s);
-            Box("Generator", c + new Vector3(6.4f, 0.6f, -3.8f), new Vector3(1.4f, 1.2f, 0.9f), Mats["CraneYellow"], s);
+            var generator = InboxAssets.Place("PetrolGenerator", s, c + new Vector3(6.4f, 0f, -3.8f), 180f, StaticFlags);
+            AddLoop(generator, "Generator_Loop", 0.3f, 1.2f, 14f);
+            InboxAssets.Place("FuelCan_20L", s, c + new Vector3(7.2f, 0f, -3.9f), 25f, StaticFlags);
+            InboxAssets.Place("FuelCan_20L", s, c + new Vector3(7.25f, 0f, -3.55f), 80f, StaticFlags);
             foreach (var lp in new[] { new Vector3(-4f, 2.6f, 0f), new Vector3(3.5f, 2.6f, 0f) })
             {
                 var l = new GameObject("Shelter_Lamp").AddComponent<Light>();

@@ -1,0 +1,45 @@
+{
+ "name": "FuelCan_20L",
+ "paint": "",
+ "materials": [
+  {
+   "metallic": 0.78,
+   "smoothness": 0.4,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.527,
+    0.537,
+    0.517
+   ],
+   "name": "Galvanized_bd8c",
+   "base": "Galvanized"
+  },
+  {
+   "metallic": 0,
+   "smoothness": 0.36,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.152,
+    0.152,
+    0.152
+   ],
+   "name": "Gasket_4590",
+   "base": "Gasket"
+  },
+  {
+   "metallic": 0.2,
+   "smoothness": 0.5,
+   "alpha": 1.0,
+   "tex": "",
+   "color": [
+    0.349,
+    0.381,
+    0.235
+   ],
+   "name": "OliveEnamel_d7df",
+   "base": "Olive enamel"
+  }
+ ]
+}

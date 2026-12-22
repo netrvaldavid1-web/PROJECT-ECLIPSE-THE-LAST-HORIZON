@@ -8,8 +8,16 @@ namespace Eclipse.EditorTools
 {
     public static partial class HarborLaneBuilder
     {
-        static readonly float[] PrLengths = { 4.6f, 4f, 4.8f, 5.2f };
-        static readonly float[] PrWidths = { 1.8f, 1.75f, 1.95f, 2f };
+        // Vozidla z Inboxu (betaverze modelů). 0-1 moderní, 2-4 starší osobní, 5-6 užitková.
+        static readonly string[] PrVehicles = { "AuricE2", "VellmanC4", "Kestrel90", "Kestrel96", "Kestrel98", "Northline92", "Northline99" };
+        static readonly Dictionary<string, int[]> PrTraffic = new()
+        {
+            // váhy v pořadí PrVehicles
+            ["Meridian"] = new[] { 38, 34, 6, 6, 6, 6, 4 },
+            ["OldQuarter"] = new[] { 8, 6, 22, 20, 28, 10, 6 },
+            ["Campus"] = new[] { 22, 16, 14, 14, 26, 6, 2 },
+            ["Harbor"] = new[] { 7, 8, 16, 17, 14, 20, 18 },
+        };
 
         static Material PrMat(string name, float r, float g, float b, float smooth = .2f, float metal = 0f)
             => Mat("PR_" + name, new Color(r, g, b), smooth, null, metal);
@@ -47,78 +55,33 @@ namespace Eclipse.EditorTools
             box.size = size;
         }
 
-        static Material PrPaint()
-        {
-            switch (RI(0, 7))
-            {
-                case 0: return PrMat("Paint_White", .85f, .85f, .83f, .7f, .3f);
-                case 1: return PrMat("Paint_Silver", .6f, .62f, .64f, .7f, .6f);
-                case 2: return PrMat("Paint_Black", .07f, .07f, .08f, .7f, .3f);
-                case 3: return PrMat("Paint_Red", .55f, .08f, .07f, .7f, .3f);
-                case 4: return PrMat("Paint_Blue", .12f, .22f, .42f, .7f, .3f);
-                case 5: return PrMat("Paint_Grey", .33f, .34f, .36f, .7f, .3f);
-                case 6: return PrMat("Paint_Green", .15f, .3f, .2f, .7f, .3f);
-                default: return PrMat("Paint_Beige", .7f, .64f, .5f, .6f, .2f);
-            }
-        }
-
         static int PrCarType(string district)
         {
+            var weights = PrTraffic.TryGetValue(district, out var w) ? w : PrTraffic["Harbor"];
             int n = RI(0, 99);
-            if (district == "Meridian") return n < 45 ? 0 : n < 90 ? 2 : 1;
-            if (district == "OldQuarter") return n < 65 ? 1 : n < 90 ? 0 : 3;
-            if (district == "Campus") return n < 55 ? 1 : n < 85 ? 0 : 2;
-            return n < 35 ? 0 : n < 60 ? 1 : n < 80 ? 2 : 3;
+            for (int i = 0; i < weights.Length; i++) if ((n -= weights[i]) < 0) return i;
+            return weights.Length - 1;
         }
 
-        static void BuildCar(Transform parent, Vector3 pos, float yaw, int type, bool doorOpen)
+        static void BuildCar(Transform parent, Vector3 pos, float yaw, int type)
         {
-            var car = PrGroup("PR_Car", parent, pos);
-            var paint = PrPaint();
-            var tyre = PrMat("Tyre", .06f, .06f, .06f);
-            var glass = PrMat("CarGlass", .08f, .1f, .12f, .9f, .2f);
-            var lamp = PrMat("Lamp", .9f, .9f, .8f);
-            var tail = PrMat("Tail", .5f, .05f, .05f);
-            var metal = PrMat("Metal", .2f, .21f, .22f, .5f, .6f);
-            float l = PrLengths[type], w = PrWidths[type];
-            float body = type == 3 ? 1.02f : type == 2 ? .9f : .75f;
-            float ch = type == 3 ? .88f : type == 2 ? .72f : .6f;
-            float cl = type == 3 ? 4.15f : type == 2 ? 3.2f : type == 1 ? 2.65f : 2.4f;
-            float cw = type == 3 ? 1.91f : w - .25f;
-            float cz = type == 3 ? -.47f : type == 1 ? -.38f : -.16f;
-            float top = .3f + body;
-            PrPart(car, "Body", new(0, .3f + body / 2, 0), new(w, body, l), paint);
-            PrPart(car, "Cabin", new(0, top + ch / 2, cz), new(cw, ch - .04f, cl), glass);
-            PrPart(car, "Roof", new(0, top + ch - .04f, cz), new(cw + .04f, .08f, cl + .04f), paint);
-            if (type == 3)
-                PrPart(car, "Cargo", new(0, top + ch / 2, cz - .68f), new(cw + .03f, ch, cl - 1.3f), paint);
+            var car = InboxAssets.Place(PrVehicles[type], parent, pos, yaw, StaticFlags);
+            if (car == null) { Debug.LogError("Chybí prefab vozidla " + PrVehicles[type] + " (Eclipse/Inbox/Rebuild Prefabs)"); return; }
+            // zhruba třetina vozů zůstane v původní barvě modelu
+            InboxAssets.Repaint(car, RI(0, InboxAssets.PaintCount + 3));
+        }
 
-            for (int s = -1; s <= 1; s += 2)
-            {
-                for (int end = -1; end <= 1; end += 2)
-                {
-                    float z = end * (l / 2 - .81f);
-                    PrPart(car, "Wheel", new(s * (w / 2 - .09f), .33f, z),
-                        new(.66f, .11f, .66f), tyre, PrimitiveType.Cylinder, new(0, 0, 90));
-                    PrPart(car, "Hub", new(s * (w / 2 + .022f), .33f, z),
-                        new(.35f, .012f, .35f), metal, PrimitiveType.Cylinder, new(0, 0, 90));
-                    PrPart(car, "Pillar", new(s * cw / 2, top + ch / 2, cz + end * (cl / 2 - .05f)),
-                        new(.055f, ch, .1f), paint);
-                }
-                PrPart(car, "Pillar", new(s * cw / 2, top + ch / 2, cz), new(.055f, ch, .11f), paint);
-                PrPart(car, "Headlamp", new(s * w * .34f, top - .18f, l / 2), new(.38f, .15f, .04f), lamp);
-                PrPart(car, "Taillamp", new(s * w * .35f, top - .2f, -l / 2), new(.3f, .2f, .04f), tail);
-            }
-            if (doorOpen)
-            {
-                var hinge = PrGroup("PR_OpenDoor", car, pos);
-                hinge.localPosition = new(-w / 2, 0, cz + cl / 2 - .15f);
-                hinge.localRotation = Quaternion.Euler(0, 60, 0);
-                PrPart(hinge, "Door", new(0, top - .3f, -.55f), new(.085f, .6f, 1.1f), paint);
-                PrPart(hinge, "DoorGlass", new(0, top + ch * .42f, -.55f), new(.045f, ch * .84f, 1.1f), glass);
-            }
-            PrCollider(car, new(0, .3f + (body + ch) / 2, 0), new(w, body + ch, l));
-            car.rotation = Quaternion.Euler(0, yaw, 0);
+        /// <summary>Paleta s bednami na ryby nebo kanystrem (přístav).</summary>
+        static void PrHarborGoods(Transform g, bool pallet)
+        {
+            void Put(string name, Vector3 local, float yaw)
+                => InboxAssets.Place(name, g, g.TransformPoint(local), g.eulerAngles.y + yaw, StaticFlags);
+            float y = 0f;
+            if (pallet) { Put("Pallet_1200", Vector3.zero, 90f); y = .145f; }
+            int stack = RI(pallet ? 0 : 1, 4);
+            for (int i = 0; i < stack; i++) Put("FishCrate_600", new(0, y + i * .215f, pallet ? -.28f : 0f), 90f + R(-4f, 4f));
+            if (pallet && R(0, 1) < .5f) Put("FishCrate_600", new(0, y, .3f), 90f + R(-8f, 8f));
+            else if (pallet && R(0, 1) < .4f) Put("FuelCan_20L", new(.1f, y, .32f), R(0, 360));
         }
 
         static void PrFurniture(Transform parent, string kind, Vector3 pos, float yaw)
@@ -175,6 +138,8 @@ namespace Eclipse.EditorTools
                     PrPart(g, "Bollard", new(0, .45f, 0), new(.16f, .45f, .16f), metal, PrimitiveType.Cylinder);
                     PrCollider(g, new(0, .45f, 0), new(.16f, .9f, .16f));
                     break;
+                case "HarborPallet": PrHarborGoods(g, true); break;
+                case "HarborCrates": PrHarborGoods(g, false); break;
                 case "Pallet":
                     for (int i = -2; i <= 2; i++)
                         B("Plank", new(i * .19f, .13f, 0), new(.16f, .05f, 1.2f), crate);
@@ -277,29 +242,24 @@ namespace Eclipse.EditorTools
                             if ((t - lo) % 42 < 24) Place("Bollard", s, t, .28f, .1f, .1f);
                     if (old || harbor)
                         for (float t = lo + 2; t < hi; t += old ? R(4, 9) : R(7, 14))
-                            if (harbor && R(0, 1) < .35f) Place("Pallet", s, t, walk - .55f, .49f, .61f);
+                            if (harbor && R(0, 1) < .4f) Place("HarborPallet", s, t, walk - .55f, .49f, .61f);
+                            else if (harbor && R(0, 1) < .6f) Place("HarborCrates", s, t, walk - .4f, .26f, .33f);
                             else Place("Crate", s, t, walk - .44f, .37f, .41f);
                 }
 
-                bool Car(int s, float t, float d, float angle, int type, bool door)
+                bool Car(int s, float t, float d, float angle, int type)
                 {
                     float rad = angle * Mathf.Deg2Rad;
-                    float a = PrWidths[type] / 2 + .04f, b = PrLengths[type] / 2 + .03f;
+                    Vector3 size = InboxAssets.Size(PrVehicles[type]);
+                    float a = size.x / 2 + .04f, b = size.z / 2 + .03f;
                     float c = Mathf.Abs(Mathf.Cos(rad)), q = Mathf.Abs(Mathf.Sin(rad));
                     float dx = a * c + b * q, dz = b * c + a * q;
                     if (Mathf.Abs(d) + dx > half) return false;
                     Vector3 p = P(d, t);
                     Rect r = BoundsAt(p, dx, dz);
-                    if (door)
-                    {
-                        float sign = ns ? 1 : -1;
-                        Vector3 dp = P(d - s * .5f * Mathf.Cos(rad), t + sign * s * .5f * Mathf.Sin(rad));
-                        r = BoundsAt(dp, dx + .5f * c, dz + .5f * q);
-                        if (Mathf.Abs(d - s * .5f * Mathf.Cos(rad)) + dx + .5f * c > half) return false;
-                    }
                     if (!Free(r)) return false;
                     occupied.Add(r);
-                    BuildCar(cars, p, heading + (s < 0 ? 180 : 0) + angle, type, door);
+                    BuildCar(cars, p, heading + (s < 0 ? 180 : 0) + angle, type);
                     total++;
                     return true;
                 }
@@ -314,20 +274,23 @@ namespace Eclipse.EditorTools
                         float t = R(start, end), angle = R(30, 60) * (RI(0, 1) == 0 ? -1 : 1);
                         float separation = 2.03f * Mathf.Cos(angle * Mathf.Deg2Rad)
                             + 1.1f * Mathf.Abs(Mathf.Sin(angle * Mathf.Deg2Rad));
-                        if (Car(1, t - separation, 0, angle, 1, false))
-                            Car(-1, t + separation, 0, -angle, 1, false);
+                        if (Car(1, t - separation, 0, angle, 3))
+                            Car(-1, t + separation, 0, -angle, 3);
                     }
                     else for (int i = 0; i < n; i++)
                     {
                         int s = RI(0, 1) == 0 ? -1 : 1;
                         Car(s, R(start, end), s * Mathf.Max(.4f, (half - 2.2f) / 2),
-                            R(-25, 25), PrCarType(district), R(0, 1) < .25f);
+                            R(-25, 25), PrCarType(district));
                     }
                 }
                 for (int s = -1; s <= 1; s += 2)
                     for (float t = lo + R(2.7f, 6); t < hi; t += R(5.5f, 9))
                         if (R(0, 1) < fill)
-                            Car(s, t, s * (half - 1.1f), 0, PrCarType(district), R(0, 1) < .25f);
+                        {
+                            int type = PrCarType(district); // odstup od obrubníku podle šířky vozu včetně zrcátek
+                            Car(s, t, s * (half - InboxAssets.Size(PrVehicles[type]).x / 2 - .06f), 0, type);
+                        }
 
                 int papers = Mathf.RoundToInt((hi - lo) * R(.1f, .25f));
                 for (int i = 0, attempts = 0; i < papers && attempts < papers * 6; attempts++)
