@@ -459,20 +459,7 @@ namespace Eclipse.EditorTools
             player.tag = "Player";
             var cc = player.AddComponent<CharacterController>();
             cc.height = 1.8f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.9f, 0); cc.stepOffset = 0.35f;
-            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            body.name = "Body_Placeholder";
-            Object.DestroyImmediate(body.GetComponent<Collider>());
-            body.transform.SetParent(player.transform, false);
-            body.transform.localPosition = new Vector3(0, 0.9f, 0);
-            body.transform.localScale = new Vector3(0.6f, 0.9f, 0.6f);
-            body.GetComponent<MeshRenderer>().sharedMaterial = Mat("Player", new Color(0.24f, 0.3f, 0.36f), 0.3f);
-            var pack = GameObject.CreatePrimitive(PrimitiveType.Cube); // kurýrní batoh – ukazuje i směr postavy
-            pack.name = "Backpack_Placeholder";
-            Object.DestroyImmediate(pack.GetComponent<Collider>());
-            pack.transform.SetParent(player.transform, false);
-            pack.transform.localPosition = new Vector3(0, 1.2f, -0.32f);
-            pack.transform.localScale = new Vector3(0.42f, 0.5f, 0.2f);
-            pack.GetComponent<MeshRenderer>().sharedMaterial = Mat("Backpack", new Color(0.32f, 0.28f, 0.2f), 0.2f);
+            player.AddComponent<PlayerBody>(); // postavu načte podle slotu (Resources/Characters)
 
             var reader = player.AddComponent<PlayerInputReader>();
             var controller = player.AddComponent<PlayerController>();
@@ -492,12 +479,6 @@ namespace Eclipse.EditorTools
             SetRef(rig, "target", player.transform);
             SetRef(rig, "input", reader);
             SetRef(rig, "cam", cam);
-            var so = new SerializedObject(rig);
-            var arr = so.FindProperty("hideInFirstPerson");
-            var rends = player.GetComponentsInChildren<Renderer>();
-            arr.arraySize = rends.Length;
-            for (int i = 0; i < rends.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = rends[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
             camGo.transform.SetPositionAndRotation(pos + new Vector3(0.5f, 1.8f, -3f), Quaternion.Euler(8, yaw, 0));
 
             SetRef(controller, "input", reader);
@@ -536,24 +517,23 @@ namespace Eclipse.EditorTools
                 new NpcScheduleAgent.Place { id = "home_a", point = Marker(parent, "Place_HomeA", new Vector3(-48f, 0, -64f)), wanderRadius = 1f },
                 new NpcScheduleAgent.Place { id = "home_b", point = Marker(parent, "Place_HomeB", new Vector3(8f, 0, -64f)), wanderRadius = 1f },
             };
-            var npcs = new (string name, Color col, Vector3 pos, ScheduleEntry[] sched)[]
+            var npcs = new (string name, Vector3 pos, ScheduleEntry[] sched)[]
             {
-                ("Dokař Tomas", new Color(0.35f, 0.3f, 0.22f), new Vector3(-10f, 0, -84f), new[] { new ScheduleEntry(6f, "práce", "quay"), new ScheduleEntry(17.5f, "hovor", "corner"), new ScheduleEntry(20f, "spánek", "home_a") }),
-                ("Sousedka Irena", new Color(0.4f, 0.22f, 0.25f), new Vector3(-36f, 0, -63f), new[] { new ScheduleEntry(8f, "fronta na vodu", "corner"), new ScheduleEntry(15f, "u dílny", "workshop"), new ScheduleEntry(19f, "doma", "home_b") }),
-                ("Kluk Felix", new Color(0.22f, 0.32f, 0.4f), new Vector3(-6f, 0, -63.5f), new[] { new ScheduleEntry(9f, "toulá se", "quay"), new ScheduleEntry(16f, "toulá se", "corner"), new ScheduleEntry(19.5f, "doma", "home_a") }),
+                ("Dokař Tomas", new Vector3(-10f, 0, -84f), new[] { new ScheduleEntry(6f, "práce", "quay"), new ScheduleEntry(17.5f, "hovor", "corner"), new ScheduleEntry(20f, "spánek", "home_a") }),
+                ("Sousedka Irena", new Vector3(-36f, 0, -63f), new[] { new ScheduleEntry(8f, "fronta na vodu", "corner"), new ScheduleEntry(15f, "u dílny", "workshop"), new ScheduleEntry(19f, "doma", "home_b") }),
+                ("Kluk Felix", new Vector3(-6f, 0, -63.5f), new[] { new ScheduleEntry(9f, "toulá se", "quay"), new ScheduleEntry(16f, "toulá se", "corner"), new ScheduleEntry(19.5f, "doma", "home_a") }),
             };
             var barks = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Project/Data/Narrative/HarborBarks.csv");
             int n = 0;
             foreach (var d in npcs)
             {
-                var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                go.name = "NPC_" + d.name.Split(' ')[^1];
+                string who = new[] { "Tomas", "Irena", "Felix" }[n];
+                var go = new GameObject("NPC_" + d.name.Split(' ')[^1]);
                 go.transform.SetParent(parent);
-                go.transform.position = d.pos + Vector3.up * 1f;
-                go.GetComponent<MeshRenderer>().sharedMaterial = Mat("NPC_" + n, d.col, 0.25f);
-                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.position = d.pos;
+                CharacterAssets.PlaceNpc(who, go.transform);
                 var agent = go.AddComponent<NavMeshAgent>();
-                agent.speed = 1.3f; agent.angularSpeed = 240f; agent.radius = 0.3f; agent.height = 1.8f; agent.baseOffset = 1f;
+                agent.speed = 1.3f; agent.angularSpeed = 240f; agent.radius = 0.3f; agent.height = 1.8f; agent.baseOffset = 0f;
                 go.AddComponent<NpcScheduleAgent>().Configure(d.name, clock, d.sched, places);
                 string id = d.name.Split(' ')[^1];
                 go.AddComponent<Eclipse.Narrative.NpcBarks>().Configure(barks, id, id, clock, weather);

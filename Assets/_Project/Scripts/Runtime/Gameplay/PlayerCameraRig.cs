@@ -28,21 +28,19 @@ namespace Eclipse.Gameplay
         [SerializeField] LayerMask collisionMask = ~0;
         [SerializeField] float blendSpeed = 5f;
         [SerializeField] bool startFirstPerson;
-        [Tooltip("Rendery těla skryté v 1. osobě (zůstane jen stín). Prototyp – plné tělo v 1. osobě přijde s modelem postavy.")]
-        [SerializeField] Renderer[] hideInFirstPerson = System.Array.Empty<Renderer>();
 
         float _yaw, _pitch, _blend; // _blend: 0 = 1. osoba, 1 = 3. osoba
         float _currentDistance;
         PlayerController _player;
+        PlayerBody _body; // v 1. osobě zůstává jen stín těla
 
         public float Yaw => _yaw;
         public float Pitch => _pitch;
         public bool IsFirstPerson { get; private set; }
         public Camera Camera => cam;
 
-        public void Bind(Transform playerTarget, PlayerInputReader reader, Camera camera, Renderer[] bodyRenderers = null)
+        public void Bind(Transform playerTarget, PlayerInputReader reader, Camera camera)
         {
-            if (bodyRenderers != null) hideInFirstPerson = bodyRenderers;
             target = playerTarget;
             input = reader;
             cam = camera;
@@ -55,6 +53,7 @@ namespace Eclipse.Gameplay
         {
             if (target == null) return;
             _player = target.GetComponent<PlayerController>();
+            _body = target.GetComponent<PlayerBody>();
             _yaw = target.eulerAngles.y;
             IsFirstPerson = startFirstPerson;
             _blend = IsFirstPerson ? 0f : 1f;
@@ -97,10 +96,8 @@ namespace Eclipse.Gameplay
             _currentDistance = wanted < _currentDistance ? wanted : Mathf.MoveTowards(_currentDistance, wanted, 4f * dt);
             Vector3 thirdPos = pivot + back * _currentDistance;
 
-            bool hideBody = _blend < 0.35f;
-            foreach (var r in hideInFirstPerson)
-                if (r != null) r.shadowCastingMode = hideBody ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly
-                                                              : UnityEngine.Rendering.ShadowCastingMode.On;
+            // tělo nesmí zaclonit pohled ani když kameru přitlačí zeď
+            if (_body != null) _body.SetHidden(_blend < 0.35f || _currentDistance < 0.45f);
 
             float t = Mathf.SmoothStep(0f, 1f, _blend);
             cam.transform.SetPositionAndRotation(Vector3.Lerp(eye, thirdPos, t), rot);

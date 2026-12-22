@@ -293,3 +293,37 @@ Cíl 60 FPS (p95 ≤ 20 ms) je dál splněn, ale snímková frekvence klesla zhr
 ![Před a po](img/faze5_24_pred_po.jpg)
 ![Úkryt](img/faze5_25_ukryt.jpg)
 ![Déšť v sestavené hře](img/faze5_26_dest_ulice.jpg)
+
+## Fáze 5l – realistické postavy: kůže, oči, vlasy s fyzikou
+
+**Kapsle zmizely. Všech 5 postav příběhu a 10 podob hráče jsou lidé s pohybem, mimikou a vlasy ve větru.** Z běžné vzdálenosti působí věrohodně, úplně zblízka ještě ne jako fotografie.
+
+**Implementováno:**
+- **Modely** z volné knihovny Microsoft Rocketbox (MIT, R-017), upravené podle Character Bible: Lena, Mara, Tomas, Irena, Felix a 10 civilních kurýrů s batohem. Tři úrovně detailu.
+- **Vlastní textura kůže** (póry, rýhy, prokrvení) a shader `Eclipse/Skin`, kterým kůží prosvítá světlo.
+- **Oči, rty, obočí, řasy, vousy a vlasy:** vlastní textury očí s duhovkou, lesklé rty, chloupky jako skutečná geometrie.
+- **Fyzika vlasů:** vlají podle větru a počasí, při běhu jdou dozadu, při předklonu přepadnou, v závětří se uklidní, neprocházejí hlavou.
+- **Pohyb:** stání, chůze, klus, běh, dřep, gesta při řeči. Postavy stojí na skutečné zemi a dívají se na hráče.
+- **Mimika:** mrkání a pohyb úst při řeči.
+- **Multiplayer:** podoba podle pořadí hráče, dřep se posílá ostatním.
+
+**Opraveno při kontrole:** při běhu vlasy skoro nevlály (chyba výpočtu, odhalil ji test), postavy zakláněly hlavu, ústa se otevírala příliš. Stavitel scény za sebou nechával prázdné složky „CombinedMeshes 1–18“.
+
+**Otestováno:** EditMode 193/193, PlayMode 12/12, NGO audit bez chyb, všech 6 kontrolovaných tras NPC úplných, kontrola sestavené hry včetně postav, řeči a běhu. Dřep a první osoba prohlédnuty v editoru.
+
+**Výkon** (RTX 3050, 1080p, sestavená hra): nejhorší místo Old Quarter 121 FPS (v 5k 117), p95 nejvýše 12,0 ms, paměť 3,5 GB (v 5k 3,2). Měřicí trasy mají v záběru málo postav, **deset hráčů pohromadě změřeno není**.
+
+**Stav:** postavy, pohyb a fyzika vlasů otestované; pohyb úst **prototyp** (neodpovídá hláskám).
+
+**Zbývá / rizika:**
+- hráč zblízka má i s batohem a chloupky asi 50–60 tisíc trojúhelníků, rozpočet je 35 tisíc; rozhodne měření s deseti hráči;
+- vzhled a dřep vzdáleného hráče neověřeny ve dvou spuštěných hrách;
+- chybí čtvrtá úroveň detailu (LOD3) z Character Bible;
+- hráč v první osobě nevidí vlastní ruce ani tělo;
+- vlasy jsou zblízka místy vidět jako pásy, látka nemá vlastní fyziku;
+- postavy nejsou změřené v noci, v dešti ani na slabším PC.
+
+**Podíl modelů:** Grok 4.7 napsal základ ovládání animací; jeho shader kůže se nepodařilo dokončit, použil se vlastní. GPT 6.3 Astra měla vyčerpaný limit, do této fáze nepřispěla. Úprava modelů, textury, fyzika vlasů, zapojení a ověření Claude.
+
+![Postavy: všech patnáct, bezvětří a vítr](img/faze5_27_postavy.jpg)
+![Postavy v sestavené hře](img/faze5_28_postavy_ve_hre.jpg)

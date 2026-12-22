@@ -1,5 +1,6 @@
 using System;
 using Eclipse.Core;
+using Eclipse.Gameplay;
 using Eclipse.Gameplay.Interaction;
 using UnityEngine;
 
@@ -29,6 +30,7 @@ namespace Eclipse.Narrative
         readonly System.Random _rng = new System.Random();
 
         BarkTable _table;
+        CharacterFace _face;
         TextAsset _loadedCsv;
         Transform _listener;
         Interactor _foundInteractor;
@@ -239,7 +241,10 @@ namespace Eclipse.Narrative
             ScheduleAmbient(now);
 
             string name = string.IsNullOrWhiteSpace(displayName) ? characterId : displayName;
-            Spoken?.Invoke(this, name, Loc.T(bark.Cs, bark.En));
+            string line = Loc.T(bark.Cs, bark.En);
+            if (_face == null) _face = GetComponentInChildren<CharacterFace>();
+            if (_face != null) _face.Speak(CharacterFace.SpeechSeconds(line.Length));
+            Spoken?.Invoke(this, name, line);
             return true;
         }
     }

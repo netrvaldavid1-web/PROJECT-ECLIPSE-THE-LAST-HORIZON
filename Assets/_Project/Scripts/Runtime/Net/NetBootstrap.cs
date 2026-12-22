@@ -160,7 +160,7 @@ namespace Eclipse.Net
             var needs = p.GetComponent<PlayerNeeds>();
             if (cameraRig != null)
             {
-                cameraRig.Bind(p.transform, reader, cameraRig.Camera, p.GetComponentsInChildren<Renderer>());
+                cameraRig.Bind(p.transform, reader, cameraRig.Camera);
                 controller.SetCameraRig(cameraRig);
             }
             p.Interactor.Bind(reader, cameraRig, p.Inventory);

@@ -10,7 +10,7 @@ namespace Eclipse.Net
 {
     /// <summary>
     /// Síťový hráč. Pohyb je owner-autoritativní (NetworkTransform Owner), inventář drží server
-    /// a posílá ho vlastníkovi; slot (barva, spawn) přiděluje server při připojení.
+    /// a posílá ho vlastníkovi; slot (postava, spawn) přiděluje server při připojení.
     /// </summary>
     [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
     public sealed partial class NetPlayer : NetworkBehaviour
@@ -23,13 +23,10 @@ namespace Eclipse.Net
 
         public readonly NetworkVariable<int> Slot = new(-1);
 
-        static readonly Color[] SlotColors =
-        {
-            new(0.24f, 0.30f, 0.36f), new(0.55f, 0.22f, 0.18f), new(0.20f, 0.42f, 0.26f), new(0.50f, 0.42f, 0.16f),
-            new(0.34f, 0.24f, 0.48f), new(0.16f, 0.42f, 0.46f), new(0.52f, 0.30f, 0.40f), new(0.30f, 0.30f, 0.30f),
-            new(0.60f, 0.48f, 0.36f), new(0.14f, 0.20f, 0.40f),
-        };
+        /// <summary>Přikrčení vlastníka – vzdálené kopie nemají zapnutý PlayerController.</summary>
+        readonly NetworkVariable<bool> _crouch = new(false, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
+        PlayerBody _body;
         public PlayerInventory Inventory { get; private set; }
         public Interactor Interactor { get; private set; }
         public PlayerController Controller { get; private set; }
@@ -41,6 +38,7 @@ namespace Eclipse.Net
             Inventory = GetComponent<PlayerInventory>();
             Interactor = GetComponent<Interactor>();
             Controller = GetComponent<PlayerController>();
+            _body = GetComponent<PlayerBody>();
         }
 
         public override void OnNetworkSpawn()
@@ -58,12 +56,13 @@ namespace Eclipse.Net
 
             if (IsServer && !owner) Interactor.Message += ForwardMessage;
             Slot.OnValueChanged += OnSlotChanged;
-            ApplyColor(Slot.Value);
+            ApplyLook(Slot.Value);
             _lastInventory = Inventory.CaptureState();
 
             if (owner)
             {
                 Local = this;
+                if (_body != null) _body.MarkLocal();
                 LocalSpawned?.Invoke(this);
             }
         }
@@ -82,18 +81,12 @@ namespace Eclipse.Net
             if (c != null) c.enabled = on;
         }
 
-        void OnSlotChanged(int _, int slot) => ApplyColor(slot);
+        void OnSlotChanged(int _, int slot) => ApplyLook(slot);
 
-        void ApplyColor(int slot)
+        // Vzhled (jedna z deseti postav) určuje slot přidělený serverem.
+        void ApplyLook(int slot)
         {
-            if (slot < 0) return;
-            var body = transform.Find("Body_Placeholder");
-            if (body == null) return;
-            var r = body.GetComponent<Renderer>();
-            var block = new MaterialPropertyBlock();
-            r.GetPropertyBlock(block);
-            block.SetColor("_BaseColor", SlotColors[slot % SlotColors.Length]);
-            r.SetPropertyBlock(block);
+            if (_body != null) _body.SetLook(slot);
         }
 
         // ---- zprávy (server → vlastník) ----
@@ -121,6 +114,8 @@ namespace Eclipse.Net
         // Lokální spotřeba (jídlo, léky z tabletu) u klienta – pošle změnu serveru. Důvěryhodná kooperace.
         void Update()
         {
+            if (IsSpawned && IsOwner && Controller != null && _crouch.Value != Controller.IsCrouching) _crouch.Value = Controller.IsCrouching;
+            if (IsSpawned && !IsOwner && _body != null) _body.RemoteCrouch = _crouch.Value;
             if (!IsSpawned || !IsOwner || IsServer || Time.unscaledTime < _nextInventoryCheck) return;
             _nextInventoryCheck = Time.unscaledTime + 0.5f;
             string now = Inventory.CaptureState();

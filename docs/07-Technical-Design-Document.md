@@ -24,7 +24,7 @@ Každá volba technologie má uvedený důvod. Pokud se nějaký předpoklad uk�
 | Testy | **Unity Test Framework** (EditMode, PlayMode) | Automatizované testy, běh v CI i přes CLI. |
 | Ovládání editoru agentem | **Unity CLI + com.unity.pipeline** (v projektu) | Kompilace, testy, Play Mode, screenshoty bez ručního klikání. |
 | 3D tvorba | **Blender 5.3** (+ MCP), knihovna **Poly Haven (CC0)** | Modely, úpravy, textury, HDRI. |
-| Lidské postavy | **MPFB2 (MakeHuman pro Blender)** → Blender → FBX | Bezplatný základ postav s licencí CC0. |
+| Lidské postavy | **Microsoft Rocketbox (MIT)** → Blender → FBX | Volné modely s kostrou, mimikou a animacemi (R-017). |
 | Audio | Unity Audio + Audio Mixer; prototypové zvuky/hlasy přes **ElevenLabs** | Žádný middleware na začátku (nižší složitost); případný přechod na FMOD/Wwise se zváží ve fázi 6 a zapíše jako rozhodnutí. |
 | Backend | **ASP.NET Core (C#)** + **PostgreSQL** | Stejný jazyk jako hra (sdílené datové modely), PostgreSQL podle zadání; spolehlivé, zdarma. |
 | Identita hráčů | **Unity Authentication (UGS)** | Multiplatformní přihlášení a propojení účtů mezi platformami. Backend ověřuje token identity. |

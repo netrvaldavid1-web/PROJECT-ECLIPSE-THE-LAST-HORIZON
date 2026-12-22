@@ -263,6 +263,8 @@ namespace Eclipse.EditorTools
             if (AssetDatabase.IsValidFolder(folder)) return;
             string parent = Path.GetDirectoryName(folder)?.Replace('\\', '/');
             if (!string.IsNullOrEmpty(parent)) EnsureFolder(parent);
+            // složka na disku, kterou databáze ještě nezná: CreateFolder by založil „… 1“, „… 2“ …
+            if (Directory.Exists(folder)) { AssetDatabase.ImportAsset(folder); return; }
             AssetDatabase.CreateFolder(parent, Path.GetFileName(folder));
         }
     }

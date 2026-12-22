@@ -29,7 +29,7 @@ Termíny nejsou uvedené v kalendářních datech: projekt dělá jeden člověk
 3. Mise 1–3 kapitoly 1 (úkryt pod nemocnicí, lékárna, kurýrův tablet) + mini K1.
 4. Lehký survival (voda, jídlo, únava).
 5. Ukládání a načítání (verzované).
-6. Lena a Mara: první modely (MPFB2), prototypové hlasy CZ/EN.
+6. Lena a Mara: první modely (Rocketbox, R-017), prototypové hlasy CZ/EN.
 7. Lokalizace CZ/EN.
 **Hotovo, když:** mise jdou dohrát od začátku do konce bez chyb S1/S2, uložení přežije restart, volba K1 se propíše do příznaků a ovlivní reakci postavy.
 
@@ -69,7 +69,7 @@ Kompletní průchody, zátěžové a kompatibilní testy, kontrola §35 zadání
 | Riziko | Dopad | Opatření |
 |---|---|---|
 | Rozsah (AAA vize vs. malý tým) | vysoký | vertical slice nejdřív; každá fáze má výstupní podmínky; kvalita před množstvím |
-| Realistické lidské postavy bez MetaHumanů | střední | MPFB2 + ruční úpravy; cíl „realistický, ne fotorealistický“ |
+| Realistické lidské postavy bez MetaHumanů | střední | Rocketbox + vlastní kůže, oči a vlasy (R-017); cíl fotorealismus |
 | Výkon mobilů s realistickou grafikou | vysoký | úrovně kvality od začátku, testy na Androidu už ve fázi 2–3 (technický test) |
 | Konzole a iOS vyžadují programy platforem | vysoký | navrhovat platformně nezávisle; podat žádosti před fází 8 |
 | Paměť vývojového PC (16 GB) | střední | buňky světa, editor jen s potřebnými scénami, zvážit upgrade RAM |

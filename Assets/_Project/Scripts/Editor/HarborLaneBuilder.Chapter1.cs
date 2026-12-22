@@ -94,11 +94,7 @@ namespace Eclipse.EditorTools
             }
 
             // Lena u triážního stolu
-            var lena = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            lena.name = "NPC_Lena";
-            lena.transform.SetParent(s);
-            lena.transform.SetPositionAndRotation(c + new Vector3(1.5f, 1f, -1.1f), Quaternion.Euler(0, 270f, 0));
-            lena.GetComponent<MeshRenderer>().sharedMaterial = Mat("NPC_Lena", new Color(0.62f, 0.72f, 0.74f), 0.3f);
+            var lena = StandingNpc("Lena", s, c + new Vector3(1.5f, 0f, -1.1f), 270f);
             var lenaSpeaker = lena.AddComponent<DialogueSpeaker>();
             lenaSpeaker.Configure(AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "D_Lena.json"), director, "Mluvit s", "Talk to");
             lenaSpeaker.SetVoiceLines(new[]
@@ -171,14 +167,22 @@ namespace Eclipse.EditorTools
             trig.AddComponent<FlagTrigger>().Configure(director, new[] { new Effect { op = "set", key = "ch1.found_pharmacy", value = "1" } });
         }
 
+        /// <summary>Stojící postava pro rozhovor; kořen je na zemi, kolize je kapsle dospělého.</summary>
+        static GameObject StandingNpc(string name, Transform parent, Vector3 pos, float yaw)
+        {
+            var go = new GameObject("NPC_" + name);
+            go.transform.SetParent(parent);
+            go.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            var col = go.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.9f, 0f); col.height = 1.8f; col.radius = 0.3f;
+            CharacterAssets.PlaceNpc(name, go.transform);
+            return go;
+        }
+
         static void BuildMara(Transform root, NarrativeDirector director)
         {
             var r = new GameObject("Mara_Root").transform; r.SetParent(root);
-            var mara = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            mara.name = "NPC_Mara";
-            mara.transform.SetParent(r);
-            mara.transform.SetPositionAndRotation(new Vector3(-20f, 1f, -86.6f), Quaternion.Euler(0, 180f, 0));
-            mara.GetComponent<MeshRenderer>().sharedMaterial = Mat("NPC_Mara", new Color(0.45f, 0.16f, 0.14f), 0.35f);
+            var mara = StandingNpc("Mara", r, new Vector3(-20f, 0f, -86.6f), 180f);
             mara.AddComponent<DialogueSpeaker>().Configure(AssetDatabase.LoadAssetAtPath<TextAsset>(DataDir + "D_Mara.json"), director, "Mluvit s", "Talk to");
             r.gameObject.AddComponent<FlagVisibility>().Configure(director,
                 new[] { new Condition { type = "flag", key = "ch1.tablet_checked", op = "set" } }, mara);

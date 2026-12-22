@@ -71,3 +71,29 @@ Mapa mraků `tools/textures/clouds.py`:
 
 - [kloofendal_48d_partly_cloudy_puresky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)
 - [overcast_soil_puresky](https://polyhaven.com/a/overcast_soil_puresky)
+
+## Postavy a animace (Microsoft Rocketbox, MIT)
+
+[Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), Copyright (c) 2020 Microsoft. Licence MIT, plný text je v `Assets/_Project/Art/Characters/LICENSE-Rocketbox.md` a musí zůstat přiložený. Úpravy: `tools/characters`.
+
+| Postava | Model |
+|---|---|
+| Lena | Medical_Female_03 |
+| Mara | Female_Adult_05 |
+| Tomas | Delivery_Male_01 |
+| Irena | Business_Female_02 |
+| Felix | Male_Child_01 |
+| Player01 | Male_Adult_04 |
+| Player02 | Female_Adult_04 |
+| Player03 | Male_Adult_07 |
+| Player04 | Female_Adult_14 |
+| Player05 | Male_Adult_05 |
+| Player06 | Female_Adult_07 |
+| Player07 | Male_Adult_17 |
+| Player08 | Female_Adult_09 |
+| Player09 | Wood_Male_01 |
+| Player10 | Female_Adult_13 |
+
+Animace: chůze, klus, běh, stání a gesta při řeči z téže knihovny.
+
+Vlastní práce projektu: textura kůže `Skin_Detail_*`, textury očí `*_eye_*`, látky batohu `Pack_*`, model batohu, obočí, řasy, vousy a prameny z chloupků.

@@ -226,15 +226,15 @@ Hráč je **obyvatel Aurelie**, ne hrdina. V den Eclipse byl kurýrem (nebo svě
 ## 5. Produkční poznámky (Unity 6.7 LTS, URP)
 
 ### 5.1 Pipeline
-1. **Základní tělo:** zdarma dostupné rozšíření **MPFB2** (MakeHuman pro Blender); výstup základních sítí je pod licencí CC0. Ověřit licenci každého použitého doplňku (oblečení, vlasy) před přidáním do projektu.
+1. **Základní tělo:** knihovna **Microsoft Rocketbox** (MIT, rozhodnutí R-017), postup v `tools/characters/README.md`. Licenci každého dalšího doplňku ověřit před přidáním do projektu.
 2. **Úprava v Blenderu:** retopo kde je potřeba, sjednocení UV, ručně dotvořené hlavní postavy (obličej, ruce, oblečení), baking normálových map.
 3. **Export FBX do Unity:** měřítko 1:1, správné osy, jedna kostra pro všechny postavy.
 4. **Rig:** **Humanoid avatar**, stejná kostra → sdílení animací a retargeting.
 5. **Obličej:** blendshapes (pojmenování **kompatibilní s ARKit**, 52 tvarů, tj. `jawOpen`, `mouthSmile_L` atd.); pro NPC redukovaná sada (cca 15–20 tvarů pro vizémy a základní emoce).
 6. **Oblečení:** samostatné meshe na stejné kostře (modulární), viz 4.2; vrstvení přes masky těla (skrytí kůže pod oděvem).
 
-### 5.2 Kvalita: realistický, ne fotorealistický
-Upřímně: **fotorealistické lidi na úrovni MetaHuman tímto postupem nedosáhneme.** Cílem je styl **„realistický, ne fotorealistický“**: věrohodné proporce, civilní oblečení, čitelná mimika a gesta, měkké stínování kůže, jasně čitelný charakter na dálku. Kvalita držíme důsledným stylem, ne počtem polygonů. Silné stránky: oblečení, vlasy, držení těla, animace; slabé: jemné detaily pleti a mikromimika. Je to záměr, který se hodí i na mobilní platformu.
+### 5.2 Kvalita: fotorealismus
+Cílem je **fotorealismus** (R-015, R-017): textury z fotografií, vlastní detail kůže s póry, prosvítání světla kůží, samostatné oči s duhovkou, obočí, řasy a vousy z jednotlivých chloupků a vlasy s fyzikou. Úrovně MetaHuman zatím nedosahujeme. Slabší místa: mikromimika, tvar úst podle hlásek, ruce a záhyby látky zblízka.
 
 ### 5.3 Rozpočty (trojúhelníky na postavu, tělo + hlava + oblečení + vlasy)
 | Úroveň | PC high | Konzole | Mobil |
