@@ -222,7 +222,7 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 
 ## Fáze 5j – měření výkonu, poznámky v přístavu, první sestavená hra
 
-**Výkon (otestováno na jednom PC):** vývojové sestavení, 1920×1080, RTX 3050, i7-12700F, 8 stanovišť, otočka kamery o 360°, den, jasno. Data: `vykon-2026-12-22.csv`.
+**Výkon (otestováno na jednom PC):** vývojové sestavení, 1920×1080, RTX 3050, i7-12700F, 8 stanovišť, otočka kamery o 360°, den, zataženo. Data: `vykon-2026-12-22.csv`.
 
 | Místo | FPS s auty | FPS bez aut | p95 s auty | Trojúhelníky s auty |
 |---|---|---|---|---|
