@@ -18,7 +18,7 @@ namespace Eclipse.EditorTools
             {
                 float side = Mathf.Min(30f, w, d);
                 float bodyHeight = 182f;
-                Material glass = Mat("MH_CalderGlass", new Color(.1f, .13f, .16f), .9f, FacadeTextureStyle("Modern"), .4f);
+                Material glass = WallMat("Panel", "CalderGlass");
                 float[] levels = { 109.2f, 145.6f, 167.44f, bodyHeight };
                 float[] sides = { side, side - 8f, side - 16f, side - 24f };
                 float bottom = 0f;
@@ -27,14 +27,14 @@ namespace Eclipse.EditorTools
                     float height = levels[i] - bottom;
                     MakeFacade("CalderTower_Section", new Vector3(cx, bottom, cz),
                         new Vector3(Mathf.Max(2f, sides[i]), height, Mathf.Max(2f, sides[i])),
-                        R(3f, 4f), glass, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, true);
+                        R(3f, 4f), glass, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, true, "Curtain");
                     bottom = levels[i];
                 }
 
                 Box("CalderTower_Spire", new Vector3(cx, bodyHeight + 12.5f, cz),
                     new Vector3(1.2f, 25f, 1.2f), Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, false);
-                Box("CalderTower_Lobby", new Vector3(cx, 4.8f, cz - side * .5f - 2.5f),
-                    new Vector3(side, 9.6f, 5f), glass, parent, false);
+                MakeFacade("CalderTower_Lobby", new Vector3(cx, 0f, cz - side * .5f - 2.5f),
+                    new Vector3(side, 9.6f, 5f), 3.6f, glass, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, false, "Curtain");
                 GameObject entry = new GameObject("CalderTower_EntryPoint");
                 entry.transform.SetParent(parent, false);
                 entry.transform.position = new Vector3(cx, 0f, cz - side * .5f - 5.5f);
@@ -42,7 +42,7 @@ namespace Eclipse.EditorTools
             }
 
             float podiumW = Mathf.Max(1f, w - 2f), podiumD = Mathf.Max(1f, d - 2f);
-            Material podium = Mat("MH_Podium", new Color(.32f, .34f, .36f), .2f, FacadeTextureStyle("Modern"));
+            Material podium = WallMat("Panel", "Podium");
             MakeFacade("MH_Podium", new Vector3(cx, 0f, cz), new Vector3(podiumW, 2f * Floor, podiumD),
                 4f, podium, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, true);
 
@@ -50,10 +50,10 @@ namespace Eclipse.EditorTools
             int wanted = RI(1, 3), built = 0;
             Material[] towerMats =
             {
-                Mat("MH_GlassBlue", new Color(.18f, .27f, .34f), .85f, FacadeTextureStyle("Modern"), .3f),
-                Mat("MH_GlassGreen", new Color(.2f, .3f, .29f), .85f, FacadeTextureStyle("Modern"), .3f),
-                Mat("MH_Steel", new Color(.45f, .47f, .5f), .6f, FacadeTextureStyle("Modern"), .5f),
-                Mat("MH_Concrete", new Color(.55f, .55f, .53f), .2f, FacadeTextureStyle("Modern"))
+                WallMat("Panel", "GlassBlue"),
+                WallMat("Panel", "GlassGreen"),
+                WallMat("Panel", "Steel"),
+                WallMat("Panel", "Concrete")
             };
             for (int attempt = 0; attempt < 36 && built < wanted; attempt++)
             {
@@ -72,7 +72,8 @@ namespace Eclipse.EditorTools
                 Material wall = towerMats[RI(0, towerMats.Length - 1)];
                 string name = "MH_Tower_" + built;
                 MakeFacade(name, new Vector3(tx, 2f * Floor, tz), new Vector3(tw, height, td),
-                    R(3f, 4f), wall, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, true);
+                    R(3f, 4f), wall, Mat("MH_Roof", new Color(.2f, .2f, .21f)), parent, true,
+                    wall == towerMats[0] || wall == towerMats[1] ? "Curtain" : "Modern");
 
                 if (R(0f, 1f) < .5f)
                 {
@@ -104,8 +105,8 @@ namespace Eclipse.EditorTools
             if (paths) Box("UH_CrossPath_Z", new Vector3(cx, .026f, cz), new Vector3(3f, .052f, d),
                 Mat("UH_Path", new Color(.62f, .58f, .5f)), parent, false);
 
-            Material modern = Mat("UH_Modern", new Color(.6f, .62f, .6f), .2f, FacadeTextureStyle("Modern"));
-            Material limestone = Mat("UH_Limestone", new Color(.8f, .77f, .68f), .2f, FacadeTextureStyle("Arched"));
+            Material modern = WallMat("Render", "Modern");
+            Material limestone = WallMat("Stone", "Limestone");
             Material roof = Mat("UH_Roof", new Color(.25f, .25f, .26f));
             int buildings = 0;
             var footprints = new List<Rect>();
@@ -160,7 +161,7 @@ namespace Eclipse.EditorTools
                     Material wall = neo ? limestone : modern;
                     MakeFacade(neo ? "UH_Neoclassical" : "UH_ModernCampus",
                         new Vector3(bx, 0f, bz), new Vector3(bw, h, bd), 4f, wall,
-                        neo ? Mat("UH_RoofCopper", new Color(.34f, .5f, .44f)) : roof, parent, true);
+                        neo ? Mat("UH_RoofCopper", new Color(.34f, .5f, .44f)) : roof, parent, true, neo ? "Arched" : "Modern");
                     if (neo)
                     {
                         // sloupoví na delší straně, směrem k bližšímu okraji bloku
@@ -187,9 +188,6 @@ namespace Eclipse.EditorTools
                 }
             }
 
-            Material bark = Mat("UH_Bark", new Color(.3f, .22f, .15f));
-            Material leaves = Mat("UH_Leaves", new Color(.22f, .33f, .17f));
-            Material autumn = Mat("UH_LeavesAutumn", new Color(.55f, .38f, .16f));
             int trees = RI(6, 14), made = 0;
             for (int tries = 0; tries < 160 && made < trees; tries++)
             {
@@ -198,37 +196,21 @@ namespace Eclipse.EditorTools
                 bool blocked = false;
                 foreach (Rect r in footprints) if (r.Contains(new Vector2(tx, tz))) { blocked = true; break; }
                 if (blocked) continue;
-                GameObject trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                trunk.name = "UH_TreeTrunk";
-                trunk.transform.SetParent(parent, false);
-                trunk.transform.position = new Vector3(tx, 1.5f, tz);
-                trunk.transform.localScale = new Vector3(.4f, 1.5f, .4f);
-                trunk.GetComponent<Renderer>().sharedMaterial = bark;
-                GameObjectUtility.SetStaticEditorFlags(trunk, StaticFlags);
-                float diameter = R(4f, 6f);
-                GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                crown.name = "UH_TreeCrown";
-                crown.transform.SetParent(parent, false);
-                crown.transform.position = new Vector3(tx, 3.5f, tz);
-                crown.transform.localScale = Vector3.one * diameter;
-                Object.DestroyImmediate(crown.GetComponent<Collider>());
-                crown.GetComponent<Renderer>().sharedMaterial = R(0f, 1f) < .4f ? autumn : leaves;
-                GameObjectUtility.SetStaticEditorFlags(crown, StaticFlags);
+                float height = R(4f, 6f) * 1.9f;
+                R(0f, 1f); // dříve barva koruny; zachovává pořadí losování
+                PlaceTree(parent, new Vector3(tx, 0f, tz), height, Mathf.RoundToInt(tx * 97f) * 31 + Mathf.RoundToInt(tz * 97f));
                 made++;
             }
             return buildings;
         }
 
         static void MakeFacade(string name, Vector3 bottomCenter, Vector3 size, float bayWidth,
-            Material wall, Material cap, Transform parent, bool collider)
+            Material wall, Material cap, Transform parent, bool collider, string style = "Modern")
         {
             GameObject go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.position = bottomCenter;
-            go.AddComponent<MeshFilter>().sharedMesh = FacadeBox(size, bayWidth);
-            MeshRenderer renderer = go.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = new[] { wall, cap };
-            GameObjectUtility.SetStaticEditorFlags(go, StaticFlags);
+            BuildFacade(go, size, bayWidth, style, wall, cap, true, null);
             if (collider)
             {
                 BoxCollider box = go.AddComponent<BoxCollider>();

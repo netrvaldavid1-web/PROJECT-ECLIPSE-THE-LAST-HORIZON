@@ -20,9 +20,9 @@ namespace Eclipse.World
         [SerializeField] WeatherController weather;
 
         [Header("Ambient (Trilight)")]
-        [SerializeField] Color daySky = new Color(0.46f, 0.55f, 0.66f);
-        [SerializeField] Color dayEquator = new Color(0.42f, 0.46f, 0.50f);
-        [SerializeField] Color dayGround = new Color(0.20f, 0.20f, 0.19f);
+        [SerializeField] Color daySky = new Color(0.66f, 0.73f, 0.82f);
+        [SerializeField] Color dayEquator = new Color(0.58f, 0.60f, 0.62f);
+        [SerializeField] Color dayGround = new Color(0.33f, 0.31f, 0.29f);
         [SerializeField] Color nightSky = new Color(0.025f, 0.035f, 0.07f);
         [SerializeField] Color nightEquator = new Color(0.02f, 0.025f, 0.045f);
         [SerializeField] Color nightGround = new Color(0.008f, 0.008f, 0.012f);
@@ -63,12 +63,13 @@ namespace Eclipse.World
             {
                 sunLight.transform.rotation = Quaternion.LookRotation(SunMath.LightDirection(hour));
                 sunLight.color = SunMath.MainLightColor(hour);
-                sunLight.intensity = SunMath.MainLightIntensity(hour) * lightMul;
-                sunLight.shadowStrength = shadowStrength;
+                // mraky slunce nejen ztlumí, ale i rozptýlí: slabší přímé světlo a měkčí, světlejší stíny
+                sunLight.intensity = SunMath.MainLightIntensity(hour) * Mathf.Pow(lightMul, 1.6f);
+                sunLight.shadowStrength = shadowStrength * Mathf.Lerp(0.55f, 1f, lightMul);
                 if (RenderSettings.sun != sunLight) RenderSettings.sun = sunLight;
             }
 
-            float ambMul = Mathf.Lerp(1f, 0.6f, 1f - lightMul) ;
+            float ambMul = Mathf.Lerp(1f, 0.7f, 1f - lightMul); // pod mraky zůstává většina rozptýleného světla
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Color.Lerp(nightSky, daySky, day) * (day > 0f ? ambMul : 1f);
             RenderSettings.ambientEquatorColor = Color.Lerp(nightEquator, dayEquator, day) * (day > 0f ? ambMul : 1f);

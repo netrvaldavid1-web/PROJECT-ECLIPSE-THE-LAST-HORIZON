@@ -1,0 +1,21 @@
+{
+ "name": "F_MedicalBox",
+ "paint": "",
+ "source": "Poly Haven, medical_box, CC0",
+ "materials": [
+  {
+   "name": "F_MedicalBox",
+   "base": "medical_box",
+   "tex": "F_MedicalBox",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

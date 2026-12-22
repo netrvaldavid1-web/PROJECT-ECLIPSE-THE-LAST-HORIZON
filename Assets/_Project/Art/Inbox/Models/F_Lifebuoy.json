@@ -1,0 +1,21 @@
+{
+ "name": "F_Lifebuoy",
+ "paint": "",
+ "source": "Poly Haven, lifebuoy, CC0",
+ "materials": [
+  {
+   "name": "F_Lifebuoy",
+   "base": "lifebuoy",
+   "tex": "F_Lifebuoy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

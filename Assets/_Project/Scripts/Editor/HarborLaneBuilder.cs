@@ -86,7 +86,7 @@ namespace Eclipse.EditorTools
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
             if (tex != null) m.SetTexture("_BaseMap", tex);
-            else
+            else if (!ApplyScan(m, name))
             {
                 // povrchy ulic a střech: procedurální textura + normal mapa, UV ve světových metrech (viz SurfaceTile)
                 var surface = SurfaceTexture(name, out var surfaceNormal, out _);
@@ -103,76 +103,12 @@ namespace Eclipse.EditorTools
         {
             if (m == null) return 0f;
             string kind = m.name.StartsWith("M_") ? m.name.Substring(2) : m.name;
+            if (ScanTile(kind) > 0f) return ScanTile(kind);
             SurfaceTexture(kind, out _, out float tile);
             return tile;
         }
 
-                /// <summary>Textura jednoho „pole“ fasády: zeď s oknem (1 patro × 1 okenní osa).</summary>
-        static Texture2D FacadeTexture()
-        {
-            string path = $"{TexDir}/T_Facade_Window_BC.png";
-            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (existing != null) return existing;
-            const int W = 128, H = 128;
-            var t = new Texture2D(W, H, TextureFormat.RGBA32, true);
-            for (int y = 0; y < H; y++)
-            for (int x = 0; x < W; x++)
-            {
-                float u = x / (float)W, v = y / (float)H;
-                bool frame = u > 0.27f && u < 0.73f && v > 0.22f && v < 0.84f;
-                bool glass = u > 0.30f && u < 0.70f && v > 0.25f && v < 0.81f;
-                bool mullion = glass && Mathf.Abs(u - 0.5f) < 0.012f;
-                bool sill = u > 0.25f && u < 0.75f && v > 0.19f && v < 0.22f;
-                float noise = Mathf.PerlinNoise(x * 0.15f, y * 0.15f) * 0.08f;
-                Color c = new Color(0.92f - noise, 0.91f - noise, 0.88f - noise); // zeď (barvu dává materiál)
-                if (sill) c = new Color(0.75f, 0.74f, 0.72f);
-                if (frame) c = new Color(0.82f, 0.82f, 0.8f);
-                if (glass) c = new Color(0.16f, 0.19f, 0.22f) * (1f + (v - 0.25f) * 0.6f);
-                if (mullion) c = new Color(0.82f, 0.82f, 0.8f);
-                if (v < 0.03f) c *= 0.85f; // linka mezi patry
-                c.a = 1f;
-                t.SetPixel(x, y, c);
-            }
-            t.Apply();
-            File.WriteAllBytes(path, t.EncodeToPNG());
-            AssetDatabase.ImportAsset(path);
-            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
-            ti.wrapMode = TextureWrapMode.Repeat;
-            ti.anisoLevel = 4;
-            ti.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        }
-
         // ---------- geometrie ----------
-
-        /// <summary>Kvádr s pivotem dole uprostřed; UV stěn = počet okenních os × počet pater,
-        /// takže se fasáda opakuje podle velikosti budovy. Submesh 0 = stěny, 1 = střecha.</summary>
-        static Mesh FacadeBox(Vector3 size, float bayWidth)
-        {
-            var m = new Mesh { name = $"Facade_{size.x:F0}x{size.y:F0}x{size.z:F0}" };
-            var v = new List<Vector3>(); var n = new List<Vector3>(); var uv = new List<Vector2>();
-            var sides = new List<int>(); var caps = new List<int>();
-            Vector3 h = size * 0.5f;
-            void Quad(Vector3 o, Vector3 a, Vector3 b, Vector3 normal, float uLen, float vLen, List<int> tris)
-            {
-                int i = v.Count;
-                v.Add(o); v.Add(o + a); v.Add(o + a + b); v.Add(o + b);
-                for (int k = 0; k < 4; k++) n.Add(normal);
-                uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(uLen, 0)); uv.Add(new Vector2(uLen, vLen)); uv.Add(new Vector2(0, vLen));
-                tris.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
-            }
-            float fx = Mathf.Max(1f, Mathf.Round(size.x / bayWidth)), fz = Mathf.Max(1f, Mathf.Round(size.z / bayWidth)), fy = size.y / Floor;
-            Quad(new Vector3(-h.x, 0, -h.z), new Vector3(size.x, 0, 0), new Vector3(0, size.y, 0), Vector3.back, fx, fy, sides);
-            Quad(new Vector3(h.x, 0, h.z), new Vector3(-size.x, 0, 0), new Vector3(0, size.y, 0), Vector3.forward, fx, fy, sides);
-            Quad(new Vector3(-h.x, 0, h.z), new Vector3(0, 0, -size.z), new Vector3(0, size.y, 0), Vector3.left, fz, fy, sides);
-            Quad(new Vector3(h.x, 0, -h.z), new Vector3(0, 0, size.z), new Vector3(0, size.y, 0), Vector3.right, fz, fy, sides);
-            Quad(new Vector3(-h.x, size.y, -h.z), new Vector3(0, 0, size.z), new Vector3(size.x, 0, 0), Vector3.up, 1, 1, caps);
-            m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv);
-            m.subMeshCount = 2;
-            m.SetTriangles(sides, 0); m.SetTriangles(caps, 1);
-            m.RecalculateBounds(); m.RecalculateTangents();
-            return m;
-        }
 
         // Okluzní flagy jsou v 6.7 zastaralé (GPU Occlusion Culling – fáze 9), navigaci řeší NavMeshSurface.
         const StaticEditorFlags StaticFlags = StaticEditorFlags.BatchingStatic;
@@ -224,15 +160,6 @@ namespace Eclipse.EditorTools
         static int BuildCityBlocks()
         {
             var parent = new GameObject("Buildings").transform; parent.SetParent(_root);
-            var facadeTex = FacadeTexture();
-            var walls = new[]
-            {
-                Mat("Facade_Brick", new Color(0.55f, 0.33f, 0.26f), 0.1f, facadeTex),
-                Mat("Facade_Ochre", new Color(0.74f, 0.62f, 0.44f), 0.12f, facadeTex),
-                Mat("Facade_Grey", new Color(0.62f, 0.62f, 0.6f), 0.12f, facadeTex),
-                Mat("Facade_Green", new Color(0.45f, 0.52f, 0.47f), 0.1f, facadeTex),
-                Mat("Facade_White", new Color(0.82f, 0.8f, 0.76f), 0.12f, facadeTex),
-            };
             var roof = Mat("Roof", new Color(0.24f, 0.24f, 0.25f), 0.2f);
 
             // hranice bloků (mezi chodníky)
@@ -250,13 +177,13 @@ namespace Eclipse.EditorTools
             {
                 float x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
                 if (x1 - x0 < 12f || z1 - z0 < 12f) continue;
-                count += FillBlockPerimeter(parent, x0, x1, z0, z1, walls, roof, avoidWorkshop: i == 4 && j == 0);
+                count += FillBlockPerimeter(parent, x0, x1, z0, z1, roof, avoidWorkshop: i == 4 && j == 0);
             }
             return count;
         }
 
         /// <summary>Řadová zástavba po obvodu bloku (dvůr uprostřed), jak je typické pro přístavní čtvrti.</summary>
-        static int FillBlockPerimeter(Transform parent, float x0, float x1, float z0, float z1, Material[] walls, Material roof, bool avoidWorkshop)
+        static int FillBlockPerimeter(Transform parent, float x0, float x1, float z0, float z1, Material roof, bool avoidWorkshop)
         {
             int count = 0;
             float depth = Mathf.Min(12f, (z1 - z0) / 2.2f);
@@ -295,13 +222,14 @@ namespace Eclipse.EditorTools
             return count;
         }
 
-        static GameObject Building(Transform parent, Vector3 basePos, Vector3 size, Material wall, Material roof)
+        /// <summary>Přístupná budova; doorSide = strana s dveřmi, prostřední pole přízemí tam zůstane bez okna.</summary>
+        static GameObject Building(Transform parent, Vector3 basePos, Vector3 size, Material wall, Material roof, string style, Vector3 doorSide)
         {
             var go = new GameObject("Building");
             go.transform.SetParent(parent, false);
             go.transform.position = basePos;
-            go.AddComponent<MeshFilter>().sharedMesh = FacadeBox(size, 3.6f);
-            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { wall, roof };
+            BuildFacade(go, size, 3.6f, style, wall, roof, true, (side, at, level) =>
+                level == 0 && Vector3.Dot(side, doorSide) > .9f && Vector3.ProjectOnPlane(at, side).magnitude < 1.9f);
             var bc = go.AddComponent<BoxCollider>();
             bc.center = new Vector3(0, size.y / 2, 0); bc.size = size;
             GameObjectUtility.SetStaticEditorFlags(go, StaticFlags);
@@ -361,6 +289,7 @@ namespace Eclipse.EditorTools
                     InboxAssets.Repaint(box, RI(0, InboxAssets.PaintCount + 1));
                 }
             }
+            DressQuay(h);
             foreach (float cx in new[] { -60f, 100f })
             {
                 var c = new GameObject("Crane").transform; c.SetParent(h);
@@ -376,7 +305,6 @@ namespace Eclipse.EditorTools
         static void BuildStreetProps()
         {
             var p = new GameObject("StreetProps").transform; p.SetParent(_root);
-            var pole = Mat("LampPole", new Color(0.12f, 0.13f, 0.13f), 0.4f, null, 0.6f);
             // výbava ulic (opuštěná auta, mobiliář, odpadky); místo kapitoly 1 (nábřeží, dílna, roh, kryt) zůstává volné
             var keepClear = new List<Rect> { new Rect(-60f, -88f, 80f, 38f) };
 
@@ -384,9 +312,8 @@ namespace Eclipse.EditorTools
             foreach (float z in StreetsZ)
                 for (float x = MinX + 8f; x < MaxX; x += 22f)
                 {
-                    Box("StreetLamp", new Vector3(x, 3f, z - StreetW / 2 - 0.6f), new Vector3(0.18f, 6f, 0.18f), pole, p);
+                    Put("F_StreetLamp", p, new Vector3(x, .14f, z - StreetW / 2 - 0.6f), 90f, 1.2f);
                     keepClear.Add(new Rect(x - 0.6f, z - StreetW / 2 - 1.2f, 1.2f, 1.2f));
-                    Box("StreetLampArm", new Vector3(x, 5.9f, z - StreetW / 2 + 0.4f), new Vector3(0.12f, 0.12f, 2f), pole, p, false);
                 }
             DressStreets(p, MinX, MaxX, MinZ, MaxZ, StreetsX, StreetW, Walk, StreetsZ, StreetW, Walk, "Harbor", keepClear);
         }
@@ -402,7 +329,7 @@ namespace Eclipse.EditorTools
             // Startovní situace: hráč stojí na Harbor Lane; dílna Okaforových má zamčené dveře,
             // klíč je v bedně u skladiště, voda leží v okolí.
             const float shopZ = -57.5f, shopD = 9f, doorW = 1.2f;
-            var shop = Building(parent, new Vector3(-10f, 0, shopZ), new Vector3(12f, 2 * Floor, shopD), Mats["Facade_Brick"], Mats["Roof"]);
+            var shop = Building(parent, new Vector3(-10f, 0, shopZ), new Vector3(12f, 2 * Floor, shopD), WallMat("Brick", "Brick"), Mats["Roof"], "Warehouse", Vector3.back);
             shop.name = "Workshop_Okafor";
             Object.DestroyImmediate(shop.GetComponent<BoxCollider>());
             // dutá budova: obvodové zdi s otvorem pro dveře uprostřed jižní stěny
@@ -500,13 +427,20 @@ namespace Eclipse.EditorTools
             SetEnum(weather, "initialWeather", (int)WeatherType.Overcast);
             var dnc = world.AddComponent<DayNightCycle>();
             dnc.TimeDriver = time; dnc.SunLight = sun; dnc.Weather = weather;
+            world.AddComponent<SkyLighting>().Configure(time, weather);
             var rain = world.AddComponent<RainController>();
             rain.Weather = weather;
             rain.Material = RainMaterial();
             world.AddComponent<Eclipse.World.Streaming.CellStreamer>(); // buňky světa kolem hráčů (fáze 5)
 
+            CloudMap(); // případný import textury musí proběhnout před načtením materiálu
             var sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art/Materials/Sky_Eclipse.mat");
-            if (sky != null) RenderSettings.skybox = sky;
+            if (sky != null)
+            {
+                sky.SetTexture("_CloudMap", CloudMap());
+                EditorUtility.SetDirty(sky);
+                RenderSettings.skybox = sky;
+            }
             else Debug.LogWarning("Sky_Eclipse.mat nenalezen");
             RenderSettings.fog = true;
 
@@ -514,7 +448,7 @@ namespace Eclipse.EditorTools
             volumeGo.transform.SetParent(world.transform);
             var vol = volumeGo.AddComponent<Volume>();
             vol.isGlobal = true;
-            vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/SampleSceneProfile.asset");
+            vol.sharedProfile = RenderQualitySetup.WorldProfile();
             return world;
         }
 
@@ -553,6 +487,7 @@ namespace Eclipse.EditorTools
             camGo.AddComponent<AudioListener>();
             var urp = camGo.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
             urp.renderPostProcessing = true;
+            urp.antialiasing = UnityEngine.Rendering.Universal.AntialiasingMode.TemporalAntiAliasing;
             var rig = camGo.AddComponent<PlayerCameraRig>();
             SetRef(rig, "target", player.transform);
             SetRef(rig, "input", reader);

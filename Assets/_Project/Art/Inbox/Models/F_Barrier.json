@@ -1,0 +1,21 @@
+{
+ "name": "F_Barrier",
+ "paint": "",
+ "source": "Poly Haven, concrete_road_barrier_02, CC0",
+ "materials": [
+  {
+   "name": "F_ConcreteRoadBarrier02",
+   "base": "concrete_road_barrier_02",
+   "tex": "F_ConcreteRoadBarrier02",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "name": "F_TrashCanRusty",
+ "paint": "",
+ "source": "Poly Haven, metal_trash_can, CC0",
+ "materials": [
+  {
+   "name": "F_MetalTrashCanRust",
+   "base": "metal_trash_can_rust",
+   "tex": "F_MetalTrashCanRust",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_MetalTrashCanRust001",
+   "base": "metal_trash_can_rust.001",
+   "tex": "F_MetalTrashCanRust001",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

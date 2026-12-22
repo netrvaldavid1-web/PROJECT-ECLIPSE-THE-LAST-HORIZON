@@ -132,6 +132,7 @@ namespace Eclipse.EditorTools
             if (saveAssets) EnsureFolder(meshAssetFolder);
 
             var usedNames = new HashSet<string>();
+            var meshes = new List<Mesh>(groups.Count);
             foreach (var g in groups)
             {
                 var origin = new Vector3(g.cx * cellSize, 0f, g.cz * cellSize);
@@ -147,32 +148,30 @@ namespace Eclipse.EditorTools
                 if (g.vertices > 65535) mesh.indexFormat = IndexFormat.UInt32;
                 mesh.CombineMeshes(arr, true, true);
                 float tile = worldUvTile != null ? worldUvTile(g.material) : 0f;
-                if (tile > 0f) ApplyWorldUVs(mesh, origin, tile);
+                if (tile > 0f) { ApplyWorldUVs(mesh, origin, tile); mesh.RecalculateTangents(); }
                 mesh.RecalculateBounds();
 
-                if (saveAssets)
-                {
-                    string path = meshAssetFolder.TrimEnd('/', '\\').Replace('\\', '/') + "/" + name + ".asset";
-                    var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-                    if (existing != null)
-                    {
-                        EditorUtility.CopySerialized(mesh, existing);
-                        Object.DestroyImmediate(mesh);
-                        mesh = existing;
-                    }
-                    else
-                    {
-                        AssetDatabase.CreateAsset(mesh, path);
-                    }
-                }
+                // tečny potřebuje jen materiál s normálovou mapou
+                if (!HasNormalMap(g.material)) mesh.tangents = null;
+                meshes.Add(mesh);
+            }
 
+            if (saveAssets) meshes = CombinedMeshSet.Save(meshAssetFolder.TrimEnd('/', '\\').Replace('\\', '/') + "/Meshes.asset", meshes);
+
+            for (int k = 0; k < groups.Count; k++)
+            {
+                var g = groups[k];
+                var mesh = meshes[k];
+                string name = mesh.name;
+                var origin = new Vector3(g.cx * cellSize, 0f, g.cz * cellSize);
                 var go = new GameObject(name);
                 go.transform.SetParent(combinedRoot.transform, false);
                 go.transform.position = origin;
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = g.material;
-                mr.shadowCastingMode = ShadowCastingMode.On;
+                mr.shadowCastingMode = g.material.name.StartsWith("M_Window_") && !g.material.name.EndsWith("_Trim")
+                    ? ShadowCastingMode.Off : ShadowCastingMode.On; // rámy a skla leží v zapuštění, stín vrhá zeď
                 mr.receiveShadows = true;
                 GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
                 report.combinedObjects++;
@@ -228,6 +227,8 @@ namespace Eclipse.EditorTools
             mesh.uv = uv;
         }
 
+        static bool HasNormalMap(Material m) => m.HasProperty("_BumpMap") && m.GetTexture("_BumpMap") != null;
+
         static bool IsExcludedByName(Component c) => c.gameObject.name.StartsWith("Leaf");
 
         /// <summary>True, pokud objekt nebo některý rodič (do rootu, bez něj) nese jinou komponentu než Transform/MeshFilter/MeshRenderer/Collider.</summary>
@@ -256,7 +257,7 @@ namespace Eclipse.EditorTools
             return sb.Length == 0 ? "Mat" : sb.ToString();
         }
 
-        static void EnsureFolder(string folder)
+        internal static void EnsureFolder(string folder)
         {
             folder = folder.TrimEnd('/', '\\').Replace('\\', '/');
             if (AssetDatabase.IsValidFolder(folder)) return;

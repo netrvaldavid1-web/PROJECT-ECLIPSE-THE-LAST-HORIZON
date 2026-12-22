@@ -17,7 +17,7 @@ namespace Eclipse.World
 
         /// <summary>Násobek denní intenzity slunce (eclipse field ≈ -10 %).</summary>
         public const float EclipseDaylightScale = 0.9f;
-        public const float MaxSunIntensity = 1.3f;
+        public const float MaxSunIntensity = 2.6f;
         public const float MaxMoonIntensity = 0.05f;
 
         static float Phase(float hour)
@@ -79,11 +79,11 @@ namespace Eclipse.World
             return MaxMoonIntensity * Smooth(-3f, -9f, el);
         }
 
-        /// <summary>Barevná teplota slunce v Kelvinech: nízké slunce teplé, poledne chladnější (~7200 K).</summary>
+        /// <summary>Barevná teplota slunce v Kelvinech: nízké slunce teplé, poledne ~6100 K (Art Bible 2.1: 5 800–6 300 K).</summary>
         public static float SunColorTemperature(float hour)
         {
             float t = Smooth(0f, 25f, SunElevationDeg(hour));
-            return Mathf.Lerp(3600f, 7200f, t);
+            return Mathf.Lerp(3400f, 6100f, t);
         }
 
         public const float MoonColorTemperature = 10500f;

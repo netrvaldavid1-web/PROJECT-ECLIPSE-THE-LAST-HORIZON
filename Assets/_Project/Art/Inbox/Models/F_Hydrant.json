@@ -1,0 +1,21 @@
+{
+ "name": "F_Hydrant",
+ "paint": "",
+ "source": "Poly Haven, fire_hydrant, CC0",
+ "materials": [
+  {
+   "name": "F_FireHydrantAged",
+   "base": "fire_hydrant_aged",
+   "tex": "F_FireHydrantAged",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

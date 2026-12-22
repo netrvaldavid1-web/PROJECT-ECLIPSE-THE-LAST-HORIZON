@@ -1,0 +1,21 @@
+{
+ "name": "F_CardboardBox",
+ "paint": "",
+ "source": "Poly Haven, cardboard_box_01, CC0",
+ "materials": [
+  {
+   "name": "F_CardboardBox01",
+   "base": "cardboard_box_01",
+   "tex": "F_CardboardBox01",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "name": "F_MetalDesk",
+ "paint": "",
+ "source": "Poly Haven, metal_office_desk, CC0",
+ "materials": [
+  {
+   "name": "F_MetalOfficeDesk",
+   "base": "metal_office_desk",
+   "tex": "F_MetalOfficeDesk",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

@@ -113,11 +113,14 @@ namespace Eclipse.Tests.EditorTools
             {
                 var report = BlockoutMeshCombiner.Combine(_root.transform, 64f, folder);
                 Assert.AreEqual(6, report.combinedObjects);
-                var guids = AssetDatabase.FindAssets("t:Mesh", new[] { folder });
-                Assert.AreEqual(6, guids.Length);
-                // opakované spuštění přepíše stejné soubory
+                Mesh[] Saved() => AssetDatabase.LoadAllAssetsAtPath(folder + "/Meshes.asset").OfType<Mesh>().ToArray();
+                var first = Saved();
+                Assert.AreEqual(6, first.Length);
+                // opakované spuštění přepíše stejné meshe na místě
                 BlockoutMeshCombiner.Combine(_root.transform, 64f, folder);
-                Assert.AreEqual(6, AssetDatabase.FindAssets("t:Mesh", new[] { folder }).Length);
+                CollectionAssert.AreEquivalent(first, Saved());
+                var used = _root.transform.Find("CombinedGeometry").GetComponentsInChildren<MeshFilter>().Select(f => f.sharedMesh);
+                CollectionAssert.AreEquivalent(first, used, "scéna musí odkazovat na uložené meshe");
             }
             finally
             {

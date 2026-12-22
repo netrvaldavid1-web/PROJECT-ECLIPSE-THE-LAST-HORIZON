@@ -1,0 +1,163 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &392924279631654737
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 589207869016529526}
+  - component: {fileID: 8747436450233181121}
+  - component: {fileID: 7311510920782223683}
+  m_Layer: 0
+  m_Name: F_MetalDesk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &589207869016529526
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392924279631654737}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8614415780819044007}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!205 &8747436450233181121
+LODGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392924279631654737}
+  serializedVersion: 3
+  m_LocalReferencePoint: {x: 0.0000166893, y: 0.39355102, z: 0.0005071759}
+  m_Size: 2.0012956
+  m_FadeMode: 0
+  m_AnimateCrossFading: 0
+  m_LastLODIsBillboard: 0
+  m_LODs:
+  - screenRelativeHeight: 0.22
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 3762613211218165764}
+  - screenRelativeHeight: 0.07
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 6419476312138351182}
+  - screenRelativeHeight: 0.012
+    fadeTransitionWidth: 0
+    renderers:
+    - renderer: {fileID: 4395694513837199711}
+  m_Enabled: 1
+  m_GlobalIlluminationLOD: 0
+--- !u!65 &7311510920782223683
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 392924279631654737}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.0000005, y: 0.7875, z: 0.94721353}
+  m_Center: {x: 0, y: 0.39375, z: -0.000000014901161}
+--- !u!1001 &8072197654303498572
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 589207869016529526}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+      propertyPath: m_Name
+      value: F_MetalDesk
+      objectReference: {fileID: 0}
+    m_RemovedComponents:
+    - {fileID: 4742473837712756890, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+--- !u!23 &3762613211218165764 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4913788074940014920, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+  m_PrefabInstance: {fileID: 8072197654303498572}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &4395694513837199711 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -3673089972587057133, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+  m_PrefabInstance: {fileID: 8072197654303498572}
+  m_PrefabAsset: {fileID: 0}
+--- !u!23 &6419476312138351182 stripped
+MeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -6264301137444543742, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+  m_PrefabInstance: {fileID: 8072197654303498572}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8614415780819044007 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: aa85f8389f9b60648905fe06f3d4d4ea, type: 3}
+  m_PrefabInstance: {fileID: 8072197654303498572}
+  m_PrefabAsset: {fileID: 0}

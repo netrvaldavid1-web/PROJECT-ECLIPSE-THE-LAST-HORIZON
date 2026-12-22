@@ -1,0 +1,21 @@
+{
+ "name": "F_PlasticChair",
+ "paint": "",
+ "source": "Poly Haven, plastic_monobloc_chair_01, CC0",
+ "materials": [
+  {
+   "name": "F_PlasticMonoblocChair01",
+   "base": "plastic_monobloc_chair_01",
+   "tex": "F_PlasticMonoblocChair01",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "name": "F_BarrelRed",
+ "paint": "",
+ "source": "Poly Haven, Barrel_01, CC0",
+ "materials": [
+  {
+   "name": "F_Barrel01",
+   "base": "Barrel_01",
+   "tex": "F_Barrel01",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

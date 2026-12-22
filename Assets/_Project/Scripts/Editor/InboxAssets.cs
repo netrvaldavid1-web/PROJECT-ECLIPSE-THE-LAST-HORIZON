@@ -1,4 +1,5 @@
-// Modely dodané uživatelem (Eclipse_Inbox). Převod GLB -> FBX dělá tools/inbox/import_inbox.py, tady vznikají materiály a prefaby.
+// Modely dodané uživatelem (Eclipse_Inbox) a volné skeny F_* (Poly Haven, CC0; tools/inbox/fetch_free.py + import_free.py).
+// Převod GLB -> FBX dělá tools/inbox/import_inbox.py, tady vznikají materiály a prefaby.
 // Výměna za novější verzi: přidat složku Nazev_vNN do Inboxu, spustit skript, menu Eclipse/Inbox/Rebuild Prefabs
 // a pak přestavět město (HarborLaneBuilder.Build + BuildCells), protože barevné varianty laku jsou uložené ve scénách.
 using System;
@@ -15,7 +16,7 @@ namespace Eclipse.EditorTools
         public const string Root = "Assets/_Project/Art/Inbox";
         const string MatDir = Root + "/Materials", PrefabDir = "Assets/_Project/Prefabs/Inbox";
 
-        [Serializable] sealed class MatInfo { public string name, @base, tex; public float[] color; public float metallic, smoothness, alpha; }
+        [Serializable] sealed class MatInfo { public string name, @base, tex; public float[] color; public float metallic, smoothness, alpha; public bool ao; }
         [Serializable] sealed class ModelInfo { public string name, paint; public MatInfo[] materials; }
 
         /// <summary>Hotový prefab, nebo null (pak se použije náhradní geometrie z primitiv).</summary>
@@ -138,9 +139,10 @@ namespace Eclipse.EditorTools
             if (!string.IsNullOrEmpty(i.tex))
             {
                 m.SetTexture("_BaseMap", Tex(i.tex + "_BC", true, false));
-                if (File.Exists($"{Root}/Textures/{i.tex}_N.png"))
+                if (File.Exists(TexPath(i.tex + "_N")))
                 { m.SetTexture("_BumpMap", Tex(i.tex + "_N", false, true)); m.EnableKeyword("_NORMALMAP"); }
                 m.SetTexture("_MetallicGlossMap", Tex(i.tex + "_MS", false, false)); m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                if (i.ao) { m.SetTexture("_OcclusionMap", Tex(i.tex + "_MS", false, false)); m.EnableKeyword("_OCCLUSIONMAP"); }
                 m.SetFloat("_Smoothness", 1f);
             }
             if (i.alpha < 0.99f)
@@ -157,9 +159,12 @@ namespace Eclipse.EditorTools
             return m;
         }
 
+        // modely ze skenů (tools/inbox/import_free.py) mají barvu a normálu v JPG
+        static string TexPath(string name) => File.Exists($"{Root}/Textures/{name}.jpg") ? $"{Root}/Textures/{name}.jpg" : $"{Root}/Textures/{name}.png";
+
         static Texture2D Tex(string name, bool srgb, bool normal)
         {
-            string path = $"{Root}/Textures/{name}.png";
+            string path = TexPath(name);
             var ti = (TextureImporter)AssetImporter.GetAtPath(path);
             if (ti == null) { Debug.LogError("Chybí textura " + path); return null; }
             var type = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;

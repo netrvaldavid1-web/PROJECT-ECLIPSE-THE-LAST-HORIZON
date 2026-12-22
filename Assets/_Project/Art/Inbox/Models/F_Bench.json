@@ -1,0 +1,63 @@
+{
+ "name": "F_Bench",
+ "paint": "",
+ "source": "Poly Haven, modular_street_seating, CC0",
+ "materials": [
+  {
+   "name": "F_ModularStreetSeatingArmrests",
+   "base": "modular_street_seating_armrests",
+   "tex": "F_ModularStreetSeatingArmrests",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_ModularStreetSeatingArmrests001",
+   "base": "modular_street_seating_armrests.001",
+   "tex": "F_ModularStreetSeatingArmrests001",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_ModularStreetSeatingSupports",
+   "base": "modular_street_seating_supports",
+   "tex": "F_ModularStreetSeatingSupports",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_ModularStreetSeatingTimber",
+   "base": "modular_street_seating_timber",
+   "tex": "F_ModularStreetSeatingTimber",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

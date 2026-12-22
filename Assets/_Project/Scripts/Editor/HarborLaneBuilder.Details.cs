@@ -9,6 +9,8 @@ namespace Eclipse.EditorTools
 {
     public static partial class HarborLaneBuilder
     {
+        static int _loadingColumn = -1, _entranceColumn = -1; // sloupce průčelí bez oken (poslední budova)
+
         static void DetailBuilding(GameObject building, Vector3 basePos, Vector3 size,
             Vector3 outward, bool alongX, string style, int storeys, float bay,
             bool shop, bool gableRoof, bool oldQuarter)
@@ -87,10 +89,11 @@ namespace Eclipse.EditorTools
             if (warehouse && !shop && columns > 1 && entranceColumn == loadingColumn)
                 entranceColumn = (entranceColumn + 1) % columns;
 
+            _loadingColumn = loadingColumn; _entranceColumn = entranceColumn;
+
             int escapeColumn = tenement && !oldQuarter && storeys > 1 && R(0f, 1f) < .35f
                 ? RI(0, columns - 1) : -1;
 
-            float sillWidth = Mathf.Min(tile * .88f, tile * .65f + .2f);
             Material spandrel = modern
                 ? Mat("DT_Spandrel", new Color(.25f, .27f, .29f), .5f, null, .5f)
                 : null;
@@ -102,18 +105,6 @@ namespace Eclipse.EditorTools
                 {
                     Batch("Spandrel bands", 0f, floorY + .54f, .03f,
                         width, .25f, .06f, spandrel);
-                    continue;
-                }
-
-                for (int i = 0; i < columns; i++)
-                {
-                    if (i == loadingColumn) continue;
-                    float x = Column(i);
-                    Batch("Stone window details", x, floorY + .65f, .06f,
-                        sillWidth, .1f, .12f, stone);
-                    if (townhouse && oldQuarter)
-                        Batch("Stone window details", x, floorY + 2.85f, .085f,
-                            sillWidth, .18f, .17f, stone);
                 }
             }
 
@@ -150,9 +141,7 @@ namespace Eclipse.EditorTools
                 };
                 int index = RI(0, palette.Length - 1);
                 Material sign = Mat("DT_Sign_" + index, palette[index]);
-                float signWidth = width * R(.6f, .8f);
-                FacadeBox("Shop fascia", 0f, 2.87f, .075f,
-                    signWidth, .6f, .15f, sign);
+                R(.6f, .8f); // dříve šířka cedule; výlohu i s cedulí teď staví BuildShopfront
                 if (R(0f, 1f) < .3f)
                 {
                     float x = (RI(0, 1) == 0 ? -1f : 1f) * (half - .4f);
@@ -203,9 +192,7 @@ namespace Eclipse.EditorTools
                     int pick = RI(0, slots.Count - 1);
                     int slot = slots[pick];
                     slots.RemoveAt(pick);
-                    Batch("Facade AC units", Column(slot % columns),
-                        (slot / columns) * Floor + .32f, .235f,
-                        .8f, .55f, .35f, ac);
+                    PutAirCon(parent, OnFacade(Column(slot % columns), (slot / columns) * Floor + .32f, .2f), outward);
                 }
             }
 

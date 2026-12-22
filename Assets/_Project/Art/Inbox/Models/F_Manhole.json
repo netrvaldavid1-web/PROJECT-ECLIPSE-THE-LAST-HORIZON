@@ -1,0 +1,21 @@
+{
+ "name": "F_Manhole",
+ "paint": "",
+ "source": "Poly Haven, water_manhole_cover, CC0",
+ "materials": [
+  {
+   "name": "F_WaterManholeCover",
+   "base": "water_manhole_cover",
+   "tex": "F_WaterManholeCover",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

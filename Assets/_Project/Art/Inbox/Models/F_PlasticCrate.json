@@ -1,0 +1,21 @@
+{
+ "name": "F_PlasticCrate",
+ "paint": "",
+ "source": "Poly Haven, plastic_crate_02, CC0",
+ "materials": [
+  {
+   "name": "F_PlasticCrate02",
+   "base": "plastic_crate_02",
+   "tex": "F_PlasticCrate02",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

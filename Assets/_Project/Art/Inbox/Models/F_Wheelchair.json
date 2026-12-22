@@ -1,0 +1,21 @@
+{
+ "name": "F_Wheelchair",
+ "paint": "",
+ "source": "Poly Haven, wheelchair_01, CC0",
+ "materials": [
+  {
+   "name": "F_Lambert1",
+   "base": "lambert1",
+   "tex": "F_Lambert1",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

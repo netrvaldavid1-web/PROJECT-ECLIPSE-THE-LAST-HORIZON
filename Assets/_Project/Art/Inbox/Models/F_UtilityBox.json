@@ -1,0 +1,21 @@
+{
+ "name": "F_UtilityBox",
+ "paint": "",
+ "source": "Poly Haven, utility_box_01, CC0",
+ "materials": [
+  {
+   "name": "F_UtilityBox01",
+   "base": "utility_box_01",
+   "tex": "F_UtilityBox01",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "name": "F_Buoy",
+ "paint": "",
+ "source": "Poly Haven, ocean_buoy, CC0",
+ "materials": [
+  {
+   "name": "F_Buoy",
+   "base": "buoy",
+   "tex": "F_Buoy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

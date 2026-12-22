@@ -57,6 +57,13 @@ namespace Eclipse.Net
             var r = rain.GetComponentInChildren<ParticleSystemRenderer>();
             log.AppendLine($"dest intenzita={rain.EffectiveIntensity:F2} castic={rain.GetComponentInChildren<ParticleSystem>().particleCount} material={(r.sharedMaterial != null ? r.sharedMaterial.shader.name : "CHYBI")}");
             yield return Shot("dest");
+
+            // promočená ulice: kaluže musí odrážet zataženou oblohu, ne jasnou
+            cam.transform.SetPositionAndRotation(new Vector3(38f, 1.7f, 4f), Quaternion.Euler(2f, 2f, 0f));
+            var sky = FindAnyObjectByType<SkyLighting>();
+            for (float w = 0f; w < 5f; w += Time.unscaledDeltaTime) { sky.ApplyImmediate(WeatherType.Rain, 1f, .6f); yield return null; }
+            log.AppendLine($"odraz rezim={RenderSettings.defaultReflectionMode} textura={(RenderSettings.customReflectionTexture != null ? "ano" : "CHYBI")}");
+            yield return Shot("mokro");
             File.WriteAllText(Path.Combine(_dir, "smoke.txt"), log.ToString());
             Application.Quit();
         }

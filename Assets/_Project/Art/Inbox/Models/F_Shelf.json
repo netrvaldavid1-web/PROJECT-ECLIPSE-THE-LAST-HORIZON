@@ -1,0 +1,21 @@
+{
+ "name": "F_Shelf",
+ "paint": "",
+ "source": "Poly Haven, steel_frame_shelves_01, CC0",
+ "materials": [
+  {
+   "name": "F_SteelFrameShelves01",
+   "base": "steel_frame_shelves_01",
+   "tex": "F_SteelFrameShelves01",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

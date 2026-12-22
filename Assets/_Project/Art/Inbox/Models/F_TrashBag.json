@@ -1,0 +1,21 @@
+{
+ "name": "F_TrashBag",
+ "paint": "",
+ "source": "Poly Haven, trashbag, CC0",
+ "materials": [
+  {
+   "name": "F_Trashbag",
+   "base": "trashbag",
+   "tex": "F_Trashbag",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

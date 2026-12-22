@@ -64,9 +64,8 @@ namespace Eclipse.EditorTools
         {
             var s = new GameObject("Shelter_StAurel").transform; s.SetParent(root);
             var c = ShelterCenter;
-            var concrete = Mat("ShelterConcrete", new Color(0.42f, 0.42f, 0.4f), 0.1f);
+            var concrete = WallMat("Panel", "Concrete");
             var floorM = Mat("ShelterFloor", new Color(0.3f, 0.3f, 0.29f), 0.15f);
-            var cloth = Mat("Cot", new Color(0.36f, 0.42f, 0.36f), 0.05f);
             var crateMat = Mats["Crate"];
             const float w = 16f, d = 10f, h = 3.2f, t = 0.3f;
             Box("Floor", c + new Vector3(0, -0.15f, 0), new Vector3(w, 0.3f, d), floorM, s);
@@ -81,13 +80,7 @@ namespace Eclipse.EditorTools
             indoor.transform.position = c + new Vector3(0, h / 2, 0);
             indoor.Size = new Vector3(w + 1f, h + 1f, d + 1f);
             // lůžka podél stěn, bedny se zásobami, stůl triáže
-            for (int i = 0; i < 5; i++)
-            {
-                Box("Cot", c + new Vector3(-6.5f + i * 2.6f, 0.25f, 3.6f), new Vector3(0.9f, 0.5f, 2f), cloth, s);
-                if (i < 3) Box("Cot", c + new Vector3(-6.5f + i * 2.6f, 0.25f, -3.6f), new Vector3(0.9f, 0.5f, 2f), cloth, s);
-            }
-            Box("TriageTable", c + new Vector3(1.5f, 0.45f, 0f), new Vector3(2.2f, 0.9f, 1f), Mats["Wood"], s);
-            Box("SupplyCrates", c + new Vector3(6.6f, 0.5f, 3.8f), new Vector3(1.6f, 1f, 1.2f), crateMat, s);
+            DressShelter(s, c);
             var generator = InboxAssets.Place("PetrolGenerator", s, c + new Vector3(6.4f, 0f, -3.8f), 180f, StaticFlags);
             AddLoop(generator, "Generator_Loop", 0.3f, 1.2f, 14f);
             InboxAssets.Place("FuelCan_20L", s, c + new Vector3(7.2f, 0f, -3.9f), 25f, StaticFlags);
@@ -133,7 +126,7 @@ namespace Eclipse.EditorTools
         {
             var p = new GameObject("Pharmacy_UPristavu").transform; p.SetParent(root);
             const float cx = -40f, cz = -80f, w = 10f, d = 8f, h = 3.6f, t = 0.3f, doorW = 1.3f;
-            var go = Building(p, new Vector3(cx, 0, cz), new Vector3(w, h, d), Mats["Facade_Ochre"], Mats["Roof"]);
+            var go = Building(p, new Vector3(cx, 0, cz), new Vector3(w, h, d), WallMat("Render", "Ochre"), Mats["Roof"], "Window", Vector3.forward);
             go.name = "Pharmacy_Building";
             Object.DestroyImmediate(go.GetComponent<BoxCollider>());
             float hw = w / 2, hd = d / 2, side = (w - doorW) / 2;

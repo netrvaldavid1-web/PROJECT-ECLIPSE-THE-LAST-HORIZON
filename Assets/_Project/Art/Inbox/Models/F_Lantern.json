@@ -1,0 +1,35 @@
+{
+ "name": "F_Lantern",
+ "paint": "",
+ "source": "Poly Haven, Lantern_01, CC0",
+ "materials": [
+  {
+   "name": "F_Lantern01Brass",
+   "base": "Lantern_01_brass",
+   "tex": "F_Lantern01Brass",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_Lantern01Glass",
+   "base": "Lantern_01_glass",
+   "tex": "F_Lantern01Glass",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 0.28
+  }
+ ]
+}

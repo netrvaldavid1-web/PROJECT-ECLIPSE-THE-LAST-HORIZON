@@ -1,0 +1,35 @@
+{
+ "name": "F_CoveredCar",
+ "paint": "",
+ "source": "Poly Haven, covered_car, CC0",
+ "materials": [
+  {
+   "name": "F_CoveredCar001",
+   "base": "covered_car.001",
+   "tex": "F_CoveredCar001",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_CoveredCar",
+   "base": "covered_car",
+   "tex": "F_CoveredCar",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

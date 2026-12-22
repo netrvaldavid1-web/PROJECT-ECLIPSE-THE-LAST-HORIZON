@@ -1,0 +1,21 @@
+{
+ "name": "F_TrashCan",
+ "paint": "",
+ "source": "Poly Haven, metal_trash_can, CC0",
+ "materials": [
+  {
+   "name": "F_MetalTrashCan",
+   "base": "metal_trash_can",
+   "tex": "F_MetalTrashCan",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

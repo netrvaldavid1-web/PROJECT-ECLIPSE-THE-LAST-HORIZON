@@ -65,6 +65,14 @@ namespace Eclipse.EditorTools
 
         static void BuildCar(Transform parent, Vector3 pos, float yaw, int type)
         {
+            // občas auto pod plachtou (jen místo vozu, který zabírá aspoň stejně místa)
+            Vector3 size = InboxAssets.Size(PrVehicles[type]), covered = InboxAssets.Size("F_CoveredCar");
+            if (Pick(pos, 9) == 0 && covered.x > 0f && size.x >= covered.x && size.z >= covered.z)
+            {
+                RI(0, InboxAssets.PaintCount + 3); // stejný počet tahů jako u běžného vozu
+                Put("F_CoveredCar", parent, pos, yaw);
+                return;
+            }
             var car = InboxAssets.Place(PrVehicles[type], parent, pos, yaw, StaticFlags);
             if (car == null) { Debug.LogError("Chybí prefab vozidla " + PrVehicles[type] + " (Eclipse/Inbox/Rebuild Prefabs)"); return; }
             // zhruba třetina vozů zůstane v původní barvě modelu
@@ -89,34 +97,17 @@ namespace Eclipse.EditorTools
             var g = PrGroup("PR_" + kind, parent, pos, yaw);
             var metal = PrMat("Metal", .2f, .21f, .22f, .5f, .6f);
             var wood = PrMat("Wood", .42f, .3f, .2f);
-            var crate = PrMat("Crate", .45f, .33f, .2f);
+            var crate = PrMat("Crate", .45f, .33f, .2f); // paleta
             void B(string n, Vector3 p, Vector3 d, Material m, bool c = false)
                 => PrPart(g, n, p, d, m, collider: c);
 
             switch (kind)
             {
                 case "Bin":
-                    B("Bin", new(0, .5f, 0), new(.6f, 1, .6f), PrMat("Bin", .18f, .24f, .2f), true);
-                    B("Rim", new(0, .96f, 0), new(.64f, .08f, .64f), metal);
-                    if (R(0, 1) < .4f)
-                    {
-                        var bag = PrMat("Bag", .05f, .05f, .06f);
-                        PrPart(g, "Bag", new(0, .21f, .56f), new(.52f, .42f, .48f), bag, PrimitiveType.Sphere);
-                        PrPart(g, "Bag", new(.05f, 1.03f, 0), new(.49f, .28f, .5f), bag, PrimitiveType.Sphere);
-                    }
+                    PutStreetUtility(g, R(0, 1) < .4f);
                     break;
                 case "Bench":
-                    for (int i = 0; i < 3; i++)
-                    {
-                        B("Seat", new(-.18f + i * .18f, .46f, 0), new(.16f, .07f, 1.8f), wood);
-                        B("Back", new(.25f, .61f + i * .14f, 0), new(.065f, .12f, 1.8f), wood);
-                    }
-                    for (int s = -1; s <= 1; s += 2)
-                    {
-                        B("Leg", new(0, .22f, s * .69f), new(.42f, .44f, .08f), metal);
-                        B("Support", new(.25f, .47f, s * .69f), new(.06f, .94f, .06f), metal);
-                    }
-                    PrCollider(g, new(0, .25f, 0), new(.55f, .5f, 1.8f));
+                    Put("F_Bench", g, pos, yaw - 90f);
                     break;
                 case "Shelter":
                     B("Roof", new(0, 2.48f, 0), new(1.6f, .12f, 4), metal);
@@ -147,8 +138,7 @@ namespace Eclipse.EditorTools
                         B("Runner", new(0, .05f, i * .48f), new(.94f, .1f, .1f), wood);
                     break;
                 case "Crate":
-                    B("Crate", new(0, .29f, 0), new(.72f, .58f, .8f), crate);
-                    B("Tape", new(0, .584f, 0), new(.1f, .008f, .8f), wood);
+                    PutStreetCrate(g);
                     break;
                 case "Rack":
                     B("RackRail", new(0, .42f, 0), new(.06f, .06f, 3.2f), metal);
@@ -221,6 +211,7 @@ namespace Eclipse.EditorTools
                     return true;
                 }
 
+                PutManholes(furniture, ns, center, lo, hi);
                 bool shelter = false;
                 for (int s = -1; s <= 1; s += 2)
                 {

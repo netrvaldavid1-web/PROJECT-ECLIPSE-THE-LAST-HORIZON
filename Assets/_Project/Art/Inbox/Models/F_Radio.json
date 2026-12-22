@@ -1,0 +1,35 @@
+{
+ "name": "F_Radio",
+ "paint": "",
+ "source": "Poly Haven, vintage_radio_transceiver, CC0",
+ "materials": [
+  {
+   "name": "F_VintageRadioTransceiver",
+   "base": "vintage_radio_transceiver",
+   "tex": "F_VintageRadioTransceiver",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_VintageRadioTransceiverAccessories",
+   "base": "vintage_radio_transceiver_accessories",
+   "tex": "F_VintageRadioTransceiverAccessories",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

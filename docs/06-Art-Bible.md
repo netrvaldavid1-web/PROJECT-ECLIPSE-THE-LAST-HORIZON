@@ -119,7 +119,7 @@ V listopadu se den zkracuje; to je důležité pro tlak příběhu (Story Bible 
 
 ### 3.5 Jak to postavit v URP (realisticky)
 
-**Poctivé shrnutí limitů:** URP **nemá** vestavěnou plnohodnotnou volumetrickou mlhu ve stylu HDRP (Volumetric Fog / Local Volumetric Fog). Cokoli „volumetrického“ v URP je proto kombinace levnějších technik; ověřit v dokumentaci verze 6.7 před implementací.
+**Poctivé shrnutí limitů:** URP **nemá** vestavěnou plnohodnotnou volumetrickou mlhu ve stylu HDRP (Volumetric Fog / Local Volumetric Fog). Cokoli „volumetrického“ v URP je proto kombinace levnějších technik; ověřit v dokumentaci verze 6.7 před implementací. **Oprava 2026-12-22:** URP v nainstalované verzi 6.7 už Volumetric Fog i odrazy v obraze (SSR) obsahuje. SSR hra používá, volumetrická mlha zatím není zapnutá ani změřená.
 
 | Oblast | Doporučený postup | Poznámky |
 |---|---|---|

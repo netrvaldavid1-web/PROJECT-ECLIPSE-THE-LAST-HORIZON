@@ -1,0 +1,35 @@
+{
+ "name": "F_CafeSet",
+ "paint": "",
+ "source": "Poly Haven, outdoor_table_chair_set_01, CC0",
+ "materials": [
+  {
+   "name": "F_OutdoorTableChairSet01Chair",
+   "base": "outdoor_table_chair_set_01_chair",
+   "tex": "F_OutdoorTableChairSet01Chair",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_OutdoorTableChairSet01Table",
+   "base": "outdoor_table_chair_set_01_table",
+   "tex": "F_OutdoorTableChairSet01Table",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

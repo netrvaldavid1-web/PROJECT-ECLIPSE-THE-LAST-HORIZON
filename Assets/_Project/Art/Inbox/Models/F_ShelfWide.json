@@ -1,0 +1,35 @@
+{
+ "name": "F_ShelfWide",
+ "paint": "",
+ "source": "Poly Haven, steel_frame_shelves_03, CC0",
+ "materials": [
+  {
+   "name": "F_SteelFrameShelves03",
+   "base": "steel_frame_shelves_03",
+   "tex": "F_SteelFrameShelves03",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  },
+  {
+   "name": "F_SteelFrameShelves03Drawers",
+   "base": "steel_frame_shelves_03_drawers",
+   "tex": "F_SteelFrameShelves03Drawers",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

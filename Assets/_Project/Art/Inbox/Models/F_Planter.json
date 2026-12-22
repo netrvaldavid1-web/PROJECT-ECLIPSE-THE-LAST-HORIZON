@@ -1,0 +1,21 @@
+{
+ "name": "F_Planter",
+ "paint": "",
+ "source": "Poly Haven, planter_box_02, CC0",
+ "materials": [
+  {
+   "name": "F_PlanterBox02",
+   "base": "planter_box_02",
+   "tex": "F_PlanterBox02",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "ao": true,
+   "metallic": 0.0,
+   "smoothness": 0.5,
+   "alpha": 1
+  }
+ ]
+}

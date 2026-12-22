@@ -225,7 +225,7 @@ namespace Eclipse.EditorTools
         {
             if (x1 - x0 < 12f || z1 - z0 < 12f)
                 return 0;
-            return FillBlockPerimeter(parent, x0, x1, z0, z1, null, null, false);
+            return FillBlockPerimeter(parent, x0, x1, z0, z1, null, false);
         }
 
         static int AddBlockWithoutSquare(Transform parent, float x0, float x1, float z0, float z1)
@@ -270,12 +270,11 @@ namespace Eclipse.EditorTools
             Material fountain = Mat("Square_Fountain", new Color(.42f, .44f, .43f));
             Box("Square_Fountain_Base", new Vector3(5f, .35f, 390f), new Vector3(5f, .7f, 5f), fountain);
             Box("Square_Fountain_Basin", new Vector3(5f, 1.1f, 390f), new Vector3(3.5f, .8f, 3.5f), fountain);
-            Material bench = Mat("Square_Bench", new Color(.24f, .16f, .1f));
             for (int i = 0; i < 6; i++)
             {
                 float x = -17f + (i % 3) * 22f;
                 float z = 383f + (i / 3) * 42f;
-                Box("Square_Bench", new Vector3(x, .55f, z), new Vector3(4f, .3f, 1f), bench);
+                PutSquareBench(new Vector3(x, 0f, z), z < 400f ? 0f : 180f);
             }
 
             var entry = new GameObject("Cathedral_EntryPoint").transform;
@@ -310,8 +309,7 @@ namespace Eclipse.EditorTools
         {
             if (x < xMin || x >= xMax || z < zMin || z >= zMax) return; // jen uvnitř vlastní buňky
             if (x > -25f && x < 35f && z > 377f && z < 433f) return;    // ne uprostřed náměstí
-            Box("StreetLamp_Pole", new Vector3(x, 2f, z), new Vector3(.15f, 4f, .15f), iron);
-            Box("StreetLamp_Head", new Vector3(x, 4.05f, z), new Vector3(.5f, .3f, .5f), iron, null, false);
+            Put("F_StreetLamp", _root, new Vector3(x, .14f, z), 0f);
         }
     }
 }
