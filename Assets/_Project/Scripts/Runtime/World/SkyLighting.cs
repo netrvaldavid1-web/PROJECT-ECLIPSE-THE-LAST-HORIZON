@@ -185,7 +185,8 @@ namespace Eclipse.World
         /// </summary>
         void TickProbe()
         {
-            if (_probe == null) return;
+            // bez živých sond (úroveň kvality Mobile) by render nikdy neskončil; zůstává odraz uložený ve scéně
+            if (_probe == null || !QualitySettings.realtimeReflectionProbes) return;
 
             if (_probeBusy)
             {

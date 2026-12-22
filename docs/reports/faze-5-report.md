@@ -249,3 +249,47 @@ Cíl 60 FPS (p95 ≤ 20 ms) je splněn s velkou rezervou, proto se nic neoptimal
 ![Poznámka v tabletu](img/faze5_21_tablet_poznamky.png)
 ![Místa poznámek](img/faze5_22_poznamky.png)
 ![Déšť v sestavené hře](img/faze5_23_dest.png)
+
+---
+
+## Fáze 5k – cesta k fotorealismu: skenované materiály, volné 3D modely, obloha
+
+**Cíl autora je nově fotorealismus (R-015). Město se mu výrazně přiblížilo, ale fotorealistické ještě není:** postavy jsou pořád kapsle a část předmětů, lodě a voda jsou jednoduché.
+
+**Implementováno:**
+- **Zdi, ulice a střechy ze skutečných skenů** (Poly Haven, CC0): barva, reliéf, lesk a zastínění v měřítku v metrech. Cihly, kámen, omítka, panely, beton, dlažba, asfalt, tašky, prkna na molech, vlnitý plech.
+- **Okna, okenice, balkony a výlohy jsou geometrie**, ne obrázek na zdi. Sklo odráží oblohu, za ním jsou závěsy.
+- **34 volných 3D modelů** (Poly Haven, CC0), upravených pro hru: tři úrovně detailu, měřítko, sladěné barvy. Lavičky, popelnice, lampy, hydranty, klimatizace, zábrany, zakryté auto, nábytek a železné postele v úkrytu. Seznam a odkazy: `docs/Zdroje-a-licence.md`.
+- **Stromy** s kůrou a listím ve třech úrovních detailu místo koulí.
+- **Obloha** z fotografií mraků, tónovaná podle denní doby a počasí. V dešti ulice zmoknou a tvoří se kaluže.
+- **Obraz:** odrazy v obraze (SSR), stínění v koutech (SSAO), stíny do 130 m, světlejší expozice.
+- **Technický název produktu** je „PROJECT ECLIPSE - THE LAST HORIZON“ (R-016). Uložené pozice nebylo potřeba přesouvat, žádné na tomto PC neexistovaly.
+- **Sloučené meshe města** jsou v 9 binárních souborech místo tisíců textových: 283 MB místo 1,4 GB.
+
+**Podíl modelů:** Grok 4.7 napsal základ oblohy a odrazů, nápisů, stromů a lehátek (část větších úloh mu vypršela). GPT 6.3 Astra měla v době prací vyčerpaný limit. Výběr a úprava modelů, materiály, zapojení, opravy a ověření Claude.
+
+**Otestováno:** EditMode 180/180, PlayMode 12/12, audit NGO 0 chyb, cesty mezi buňkami kompletní, kontrola sestavené hry v pořádku. Kontrola sestavení odhalila, že se odraz oblohy ve hře vůbec neobnovoval (v kvalitě PC byly vypnuté živé odrazové sondy) a mokré ulice byly modré; opraveno a znovu ověřeno.
+
+**Výkon** (stejná sestava a postup jako 5j, zataženo, den; data `vykon-2026-12-22-5k.csv`):
+
+| Místo | FPS nyní | FPS v 5j | p95 nyní | Trojúhelníky nyní |
+|---|---|---|---|---|
+| Old Quarter (nejhorší) | 117 | 318 | 10,0 ms | 10,4 mil. |
+| Kampus | 128 | – | 11,0 ms | 6,7 mil. |
+| Přístav, ulice | 149 | 358 | 11,4 ms | 6,2 mil. |
+| Meridian Heights | 153 | 340 | 12,2 ms | 6,8 mil. |
+| Přístav, nábřeží (nejlepší) | 211 | 438 | 10,8 ms | 3,4 mil. |
+
+Cíl 60 FPS (p95 ≤ 20 ms) je dál splněn, ale snímková frekvence klesla zhruba na polovinu až třetinu a brzdí grafická karta. Paměť vzrostla z 0,9 na 3,2 GB, z toho grafická 2,1 GB. Na slabších kartách to bude potřeba řešit.
+
+**Zbývá / rizika:**
+- postavy hráčů a NPC jsou kapsle; to teď ruší dojem nejvíc;
+- krabice jsou zatím prohledávatelné bedny a skříně, dveře, lodě a jeřáby; moře je jednoduchá plocha;
+- vozidla zůstávají betaverze autora (prototyp);
+- mokrá vozovka působí spíš ojíněle než mokře, kaluže je třeba doladit; v kvalitě Mobile se odraz oblohy podle počasí nemění;
+- výkon neměřen v noci, v dešti, s více hráči ani na slabším PC;
+- první sestavení po změně shaderů trvá desítky minut (kompilace variant), další je rychlé.
+
+![Před a po](img/faze5_24_pred_po.jpg)
+![Úkryt](img/faze5_25_ukryt.jpg)
+![Déšť v sestavené hře](img/faze5_26_dest_ulice.jpg)
