@@ -30,6 +30,12 @@ namespace Eclipse.UI
                         "Insulin (keep chilled!)\nBandages\nAntibiotics\n\nHurry.");
                     return true;
                 default:
+                    if (NoteTable.Shared.TryGet(id, out var note))
+                    {
+                        title = Loc.T(note.TitleCs, note.TitleEn);
+                        body = Loc.T(note.Cs, note.En) + "\n\n" + note.Author + "\n" + note.Date.Replace(".", ". ");
+                        return true;
+                    }
                     title = id;
                     body = string.Empty;
                     return false;

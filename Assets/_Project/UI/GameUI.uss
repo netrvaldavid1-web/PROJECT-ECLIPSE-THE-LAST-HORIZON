@@ -36,6 +36,8 @@
     bottom: 0;
     color: var(--c-text-1);
     font-size: var(--fs-body);
+    /* Písmo musí být v projektu: bez něj text v sestavené hře není vidět (v editoru ho zastoupí písmo editoru). */
+    -unity-font-definition: url("Fonts/LiberationSans.ttf");
 }
 
 .hidden { display: none; }

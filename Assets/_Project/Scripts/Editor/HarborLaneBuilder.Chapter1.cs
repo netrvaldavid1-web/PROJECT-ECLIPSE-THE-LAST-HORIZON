@@ -55,6 +55,7 @@ namespace Eclipse.EditorTools
             BuildPharmacy(root, director);
             BuildMara(root, director);
             BuildDocuments(root, director);
+            BuildNotes(root, director);
             BuildRadio(root, director);
             return director;
         }

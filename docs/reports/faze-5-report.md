@@ -217,3 +217,35 @@ Ano. Základ streamování je otestovaný a dosavadní obsah (kapitola 1, multip
 ![Meridian Heights](img/faze5_18_auta_meridian.png)
 ![Old Quarter](img/faze5_19_auta_oldquarter.png)
 ![Úrovně detailu](img/faze5_20_lod.png)
+
+---
+
+## Fáze 5j – měření výkonu, poznámky v přístavu, první sestavená hra
+
+**Výkon (otestováno na jednom PC):** vývojové sestavení, 1920×1080, RTX 3050, i7-12700F, 8 stanovišť, otočka kamery o 360°, den, jasno. Data: `vykon-2026-12-22.csv`.
+
+| Místo | FPS s auty | FPS bez aut | p95 s auty | Trojúhelníky s auty |
+|---|---|---|---|---|
+| Old Quarter (nejhorší) | 318 | 404 | 3,9 ms | 3,1 mil. |
+| Meridian Heights | 340 | 448 | 5,2 ms | 2,8 mil. |
+| Přístav, ulice | 358 | 430 | 4,3 ms | 2,5 mil. |
+| Přístav, nábřeží (nejlepší) | 438 | 486 | 4,3 ms | 1,4 mil. |
+
+Cíl 60 FPS (p95 ≤ 20 ms) je splněn s velkou rezervou, proto se nic neoptimalizovalo. Auta stojí nejvýš asi 0,7 ms na snímek. Paměť asi 0,9 GB. **Neměřeno:** noc, déšť, více hráčů, davy NPC, slabší PC, konzole a mobily. Město je pořád z velké části blockout, finální grafika rezervu zmenší.
+
+**Poznámky (implementováno, otestováno):** všech 12 visí na zdech přístavu poblíž míst, o kterých mluví. Přečtení je uloží do tabletu (cs/en). Místo na zdi hledá stavba města sama a skončí chybou, když je zakryté.
+
+**První sestavená hra odhalila chyby, které editor skrýval (opraveno):**
+- V celém UI chyběl text: v projektu nebylo žádné písmo. Přidáno Liberation Sans (licence OFL).
+- Nepršelo: shader se do sestavení nedostal a částice se uspaly mimo záběr. Navíc (i v editoru) pršelo jen v metr široké cloně.
+- Hru nešlo na Windows sestavit kvůli dvojtečce v názvu produktu. Měřicí sestavení má vlastní název; **název skutečné hry pro sestavení čeká na rozhodnutí autora.**
+
+**Nástroje:** menu `Eclipse/Build Benchmark (dev)`, potom `Eclipse.exe -benchmark vystup.csv` nebo `Eclipse.exe -smoke slozka` (písmo, NPC, déšť).
+
+**Testy:** EditMode 177/177, PlayMode 12/12, audit NGO 0 chyb, kontrola sestavené hry v pořádku.
+
+**Zbývá / rizika:** sebrání poznámky postavou nebylo projito ručně; poznámku si v multiplayeru ukládá každý hráč zvlášť a neověřeno je i její uložení u připojeného hráče; výlohy v přístavu jsou jen šedé desky.
+
+![Poznámka v tabletu](img/faze5_21_tablet_poznamky.png)
+![Místa poznámek](img/faze5_22_poznamky.png)
+![Déšť v sestavené hře](img/faze5_23_dest.png)

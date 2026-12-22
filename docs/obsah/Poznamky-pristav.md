@@ -1,4 +1,4 @@
-# Přístav: 12 nalezených poznámek (NÁVRH, zatím nejsou ve hře)
+# Přístav: 12 nalezených poznámek (ve hře od fáze 5j)
 
 Zdroj: Eclipse_Inbox/texty/Notes01_v01 (Codex). Kontrola kánonu: Grok 4.7, rozhodnutí Claude. Upraveno: 01 (Eli → Nora, kolize s E. Vossem), 05 (penny), 08 (rádio po Eclipse nevysílá), autorka 11 (Ida → Maja, kolize s premiérkou Idou Halloranovou).
 
